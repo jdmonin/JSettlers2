@@ -1869,7 +1869,7 @@ public class TestActionsMessages
 
         /**
          * Test player's ships out to, but not at, Special Edges.
-         * The second INIT_SHIP is off to the side, so they can move it during testing to get to a special edge.
+         * The second INIT_SHIP branches off to the side, so they can move it during testing to get to a special edge.
          * In all these arrays, Major index 0 starts at northwest part of main island, 1 is south slightly western side.
          */
         final int[][] INIT_SHIPS = {
@@ -1884,11 +1884,11 @@ public class TestActionsMessages
         };
 
         /**
-         * The route past SPECIAL_EDGE_SHIPS to Gift Port special edges.
+         * Past end of SPECIAL_EDGE_SHIPS, the route which ends at Gift Port special edges.
          * Note: some along the way are special edges which grant 1 SVP; that's ignored/not checked for
          * because we already tested SVP special edges.
          */
-        final int[][] TO_GIFT_PORT_SHIPS = {
+        final int[][] SHIPS_TO_GIFT_PORT = {
             { 0x205, 0x206, 0x207 },
             { 0x100c, 0x100d }
         };
@@ -1937,7 +1937,7 @@ public class TestActionsMessages
             ga.setGameState(SOCGame.PLAY1);
         {
             final int nShips =
-                INIT_SHIPS[pathIndex].length + SPECIAL_EDGE_SHIPS[pathIndex].length + TO_GIFT_PORT_SHIPS[pathIndex].length;
+                INIT_SHIPS[pathIndex].length + SPECIAL_EDGE_SHIPS[pathIndex].length + SHIPS_TO_GIFT_PORT[pathIndex].length;
             final SOCResourceSet rs = new SOCResourceSet(0, 0, nShips, 0, nShips, 0);
             for (Map.Entry<String, SOCPlayer> ePlayer : cliPlViews.entrySet())
             {
@@ -1970,11 +1970,12 @@ public class TestActionsMessages
             (gaAtSrv, cliPlAtSrv, tcli, cliPlAtCli, cliPlAtBot, gameViews, cliPlViews, records, observabilityMode,
              INIT_SHIPS[pathIndex][1], SPECIAL_EDGE_SHIPS[pathIndex], SOCGame.PLAY1);
 
+        // TODO SBP test may be better as a separate game, same as testing different observabilityModes
         // StringBuilder compareSBP = testOne_UndoBuild_SC_FTRI_specialEdges_fromShip
         //     (gaAtSrv, cliPlAtSrv, tcli, cliPlAtCli, cliPlAtBot, gameViews, cliPlViews, records, observabilityMode,
         //      INIT_SHIPS[pathIndex][1], SPECIAL_EDGE_SHIPS[pathIndex], SOCGame.SPECIAL_BUILDING);
 
-        // TODO add ships along TO_GIFT_PORT_SHIPS to the Gift Port special edge (final ship edge coord gifts port) 
+        // TODO add ships along SHIPS_TO_GIFT_PORT to the Gift Port special edge (final ship edge coord gifts port)
 
         /** leave game, consolidate results */
 
@@ -2232,11 +2233,23 @@ public class TestActionsMessages
             final GameAction act = gaAtSrv.getLastAction();
             List<GameAction.Effect> effects = act.effects;
             assertNotNull(testDesc, effects);
-            int i = 1;
+            int i = 1;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
-                ++i;
+                ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
             if (moveFromEdge == 0)
-                ++i;
+                ++i;  // DEDUCT_COST_FROM_PLAYER
+            if (effects.size() != i)
+            {
+                System.err.print
+                    (testDesc + ": buildOrMoveAtSpecialEdge: moveFromEdge=0x" + Integer.toHexString(moveFromEdge) + ": mismatch effects.size() != " + i
+                     + ". Observed effect types are [");
+                for (GameAction.Effect e : act.effects)
+                {
+                    System.err.print(' ');
+                    System.err.print(e.eType);
+                }
+                System.err.println(']');
+            }
             assertEquals(testDesc, i, effects.size());
 
             GameAction.Effect e = effects.get(0);
@@ -2371,11 +2384,23 @@ public class TestActionsMessages
             final GameAction act = gaAtSrv.getLastAction();
             List<GameAction.Effect> effects = act.effects;
             assertNotNull(testDesc, effects);
-            int i = 1;
+            int i = 1;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
-                ++i;
+                ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
             if (moveFromEdge == 0)
-                ++i;
+                ++i;  // DEDUCT_COST_FROM_PLAYER
+            if (effects.size() != i)
+            {
+                System.err.print
+                    (testDesc + ": undoBuildOrMoveAtSpecialEdge: moveFromEdge=0x" + Integer.toHexString(moveFromEdge) + ": mismatch effects.size() != " + i
+                     + ". Observed effect types are [");
+                for (GameAction.Effect e : act.effects)
+                {
+                    System.err.print(' ');
+                    System.err.print(e.eType);
+                }
+                System.err.println(']');
+            }
             assertEquals(testDesc, i, effects.size());
 
             GameAction.Effect e = effects.get(0);
