@@ -4133,7 +4133,8 @@ public class SOCBoardLarge extends SOCBoard
      *     to {@link SOCBoard#WOOD_PORT WOOD_PORT})
      * @see SOCGame#removePort(SOCPlayer, int)
      * @see SOCGame#placePort(SOCPlayer, int, int)
-     * @throws IllegalArgumentException  if {@code edge} not found in port layout
+     * @throws IllegalArgumentException  if {@code edge} not found in port layout.
+     *     In v2.7.00 and newer, message text includes the requested 0x{@code edge}.
      */
     public int removePort(final int edge)
         throws IllegalArgumentException
@@ -4160,7 +4161,7 @@ public class SOCBoardLarge extends SOCBoard
         }
 
         // edge not found
-        throw new IllegalArgumentException();
+        throw new IllegalArgumentException("no port found at edge 0x" + Integer.toHexString(edge));
     }
 
     /**
