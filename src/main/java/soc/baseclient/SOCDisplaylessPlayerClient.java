@@ -904,6 +904,15 @@ public class SOCDisplaylessPlayerClient implements Runnable
                 break;
 
             /**
+             * generic "simple request" response from the server.
+             * Added to displayless 2026-12-05 for v2.7.00 for test observers
+             * (robot has handled this message since v2.0.00, player client since v1.1.18).
+             */
+            case SOCMessage.SIMPLEREQUEST:
+                handleSIMPLEREQUEST((SOCSimpleRequest) mes, games.get(((SOCSimpleRequest) mes).getGame()));
+                break;
+
+            /**
              * generic "simple action" announcements from the server.
              * Added 2013-09-04 for v1.1.19.
              */

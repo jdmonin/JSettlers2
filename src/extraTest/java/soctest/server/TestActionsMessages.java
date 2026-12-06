@@ -54,6 +54,7 @@ import soc.game.SOCGame;
 import soc.game.SOCGameOption;
 import soc.game.SOCGameOptionSet;
 import soc.game.SOCInventory;
+import soc.game.SOCInventoryItem;
 import soc.game.SOCMoveRobberResult;
 import soc.game.SOCPlayer;
 import soc.game.SOCPlayingPiece;
@@ -68,6 +69,7 @@ import soc.game.SOCTradeOffer;
 import soc.message.SOCCancelBuildRequest;
 import soc.message.SOCChoosePlayer;
 import soc.message.SOCNewGameWithOptions;
+import soc.message.SOCSimpleRequest;
 import soc.robot.SOCRobotBrain;
 import soc.robot.SOCRobotClient;
 import soc.server.SOCGameHandler;
@@ -1893,6 +1895,9 @@ public class TestActionsMessages
             { 0x100c, 0x100d }
         };
 
+        /** Once the final edge of SHIPS_TO_GIFT_PORT[pathIndex] gives player a Gift Port, have them place it here. */
+        final int[] GIFT_PORT_PLACE_EDGE = {0x604, 0xc08};
+
         // determine whether to use major index 0 or 1; random, pick other if 1st is unavailable
         int pathIndex = -1;
         {
@@ -1968,14 +1973,13 @@ public class TestActionsMessages
 
         StringBuilder comparePlay1 = testOne_UndoBuild_SC_FTRI_specialEdges_fromShip
             (gaAtSrv, cliPlAtSrv, tcli, cliPlAtCli, cliPlAtBot, gameViews, cliPlViews, records, observabilityMode,
-             INIT_SHIPS[pathIndex][1], SPECIAL_EDGE_SHIPS[pathIndex], SOCGame.PLAY1);
+             INIT_SHIPS[pathIndex][1], SPECIAL_EDGE_SHIPS[pathIndex],
+             SHIPS_TO_GIFT_PORT[pathIndex], GIFT_PORT_PLACE_EDGE[pathIndex], SOCGame.PLAY1);
 
         // TODO SBP test may be better as a separate game, same as testing different observabilityModes
         // StringBuilder compareSBP = testOne_UndoBuild_SC_FTRI_specialEdges_fromShip
         //     (gaAtSrv, cliPlAtSrv, tcli, cliPlAtCli, cliPlAtBot, gameViews, cliPlViews, records, observabilityMode,
         //      INIT_SHIPS[pathIndex][1], SPECIAL_EDGE_SHIPS[pathIndex], SOCGame.SPECIAL_BUILDING);
-
-        // TODO add ships along SHIPS_TO_GIFT_PORT to the Gift Port special edge (final ship edge coord gifts port)
 
         /** leave game, consolidate results */
 
@@ -2015,6 +2019,8 @@ public class TestActionsMessages
      * @param SPECIAL_EDGE_SHIPS  Build here from an already-placed adjacent ship;
      *     first of these should be a Special Edge with a Dev Card; second is one giving SVP
      *     and also their 5th ship, to gain Longest Route
+     * @param SHIPS_TO_GIFT_PORT  Ships past {@code SPECIAL_EDGE_SHIPS[]} including the Gift Port edge
+     * @param giftPortPlaceEdge  Place the received Gift Port at this coastal edge
      * @param duringGameState  Game state to test: {@link SOCGame#PLAY1} or {@link SOCGame#SPECIAL_BUILDING}
      * @return results of this method's call to {@link TestRecorder#compareRecordsToExpected(List, String[][], boolean)}
      * @since 2.7.00
@@ -2024,7 +2030,9 @@ public class TestActionsMessages
          final SOCPlayer cliPlAtCli, final SOCPlayer cliPlAtBot,
          final HashMap<String, SOCGame> gameViews, final HashMap<String, SOCPlayer> cliPlViews,
          final Vector<EventEntry> records, final int observabilityMode,
-         final int MOVE_SHIP_FROM_EDGE, final int[] SPECIAL_EDGE_SHIPS, final int duringGameState)
+         final int MOVE_SHIP_FROM_EDGE, final int[] SPECIAL_EDGE_SHIPS,
+         final int[] SHIPS_TO_GIFT_PORT, final int giftPortPlaceEdge,
+         final int duringGameState)
     {
         assertEquals(2, SPECIAL_EDGE_SHIPS.length);
 
@@ -2074,7 +2082,7 @@ public class TestActionsMessages
                  + "SPECIAL_EDGE_DEV_CARD 0x" + Integer.toHexString(specialEdge);
             StringBuilder sb;
             sb = testOne_UndoBuild_SC_FTRI_specialEdges_buildOrMoveAtSpecialEdge
-                (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_DEV_CARD, moveFromEdge,
+                (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_DEV_CARD, moveFromEdge, 0,
                  tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
             if (sb != null)
             {
@@ -2089,7 +2097,7 @@ public class TestActionsMessages
             if (subtestNum != 2)
             {
                 sb = testOne_UndoBuild_SC_FTRI_specialEdges_undoBuildOrMoveAtSpecialEdge
-                    (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_DEV_CARD, moveFromEdge,
+                    (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_DEV_CARD, moveFromEdge, 0,
                      tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
                 if (sb != null)
                 {
@@ -2116,7 +2124,7 @@ public class TestActionsMessages
                  + "SPECIAL_EDGE_SVP 0x" + Integer.toHexString(specialEdge);
             StringBuilder sb;
             sb = testOne_UndoBuild_SC_FTRI_specialEdges_buildOrMoveAtSpecialEdge
-                (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_SVP, moveFromEdge,
+                (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_SVP, moveFromEdge, 0,
                  tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
             if (sb != null)
             {
@@ -2131,7 +2139,74 @@ public class TestActionsMessages
             {
                 // undo that build or move and check results
                 sb = testOne_UndoBuild_SC_FTRI_specialEdges_undoBuildOrMoveAtSpecialEdge
-                    (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_SVP, moveFromEdge,
+                    (testDesc, cliPlAtSrv, duringGameState, specialEdge, SOCBoardLarge.SPECIAL_EDGE_SVP, moveFromEdge, 0,
+                     tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
+                if (sb != null)
+                {
+                    if (compares == null)
+                        compares = new StringBuilder(testDesc).append(": ");
+                    compares.append("Undo " + subtestDesc + ": Message mismatch: ");
+                    compares.append(sb);
+                }
+            }
+        }
+
+        /** Build ships to, but not yet at, the Gift Port edge */
+        for (int i = 0; i < SHIPS_TO_GIFT_PORT.length - 1; ++i)
+            putPiece
+                (gaName, cliPN, SOCPlayingPiece.SHIP, SHIPS_TO_GIFT_PORT[i],
+                 tcli, cliPlAtCli, cliPlAtBot, cliPlViews,
+                 -1, null, -1);
+
+        specialEdge = SHIPS_TO_GIFT_PORT[SHIPS_TO_GIFT_PORT.length - 1];  // not actually a Special Edge board layout part
+        int giftPortType = gaAtSrv.getBoard().getPortTypeFromNodeCoord(specialEdge);  // edge coord is also one of port's node coords
+        {
+            String desc = testDesc + ": prechk giftPortType(" + giftPortType + ")";
+            assertTrue(desc, giftPortType >= SOCBoard.MISC_PORT);
+            assertTrue(desc, giftPortType <= SOCBoard.WOOD_PORT);
+            assertFalse(desc, cliPlAtSrv.getPortFlag(giftPortType));
+        }
+        for (Map.Entry<String, SOCPlayer> ePlayer : cliPlViews.entrySet())
+        {
+            final String desc = testDesc + ": " + ePlayer.getKey();
+            final SOCPlayer cliPl = ePlayer.getValue();
+            //final SOCGame ga = cliPl.getGame();
+            final SOCBoardLarge board = (SOCBoardLarge) cliPl.getGame().getBoard();
+
+            assertTrue(desc, board.isEdgeCoastline(specialEdge));
+            assertEquals(desc, giftPortType, board.getPortTypeFromNodeCoord(specialEdge));
+            assertFalse(desc, cliPl.getPortFlag(giftPortType));
+        }
+
+        /** Build or move ship for a Gift Port to place: */
+
+        for (int subtestNum = 0; subtestNum <= 2; ++subtestNum)
+        {
+            // subtest 0: build and undo
+            // subtest 1: move and undo
+            // subtest 2: redo build
+
+            final int moveFromEdge = (subtestNum != 1) ? 0 : MOVE_SHIP_FROM_EDGE;
+            final String subtestDesc = ((moveFromEdge != 0) ? "Move to " : "Build at ")
+                 + "gift port edge 0x" + Integer.toHexString(specialEdge);
+            StringBuilder sb;
+            sb = testOne_UndoBuild_SC_FTRI_specialEdges_buildOrMoveAtSpecialEdge
+                (testDesc, cliPlAtSrv, duringGameState, specialEdge, NONSPECIAL_EDGE_TEST_GIFT_PORT, moveFromEdge, giftPortPlaceEdge,
+                 tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
+            if (sb != null)
+            {
+                if (compares == null)
+                    compares = new StringBuilder(testDesc).append(": ");
+                compares.append
+                    (((subtestNum == 2) ? "Redo " : "") + subtestDesc + ": Message mismatch: ");
+                compares.append(sb);
+            }
+
+            if (subtestNum != 2)
+            {
+                // undo that build or move and check results
+                sb = testOne_UndoBuild_SC_FTRI_specialEdges_undoBuildOrMoveAtSpecialEdge
+                    (testDesc, cliPlAtSrv, duringGameState, specialEdge, NONSPECIAL_EDGE_TEST_GIFT_PORT, moveFromEdge, giftPortPlaceEdge,
                      tcli, cliPlAtCli, cliPlAtBot, cliPlViews, records, observabilityMode);
                 if (sb != null)
                 {
@@ -2152,14 +2227,24 @@ public class TestActionsMessages
     }
 
     /**
+     * Test type constant for SC_FTRI Gift Port. Use as {@code specielEdgeType} when calling
+     * {@link #testOne_UndoBuild_SC_FTRI_specialEdges_buildOrMoveAtSpecialEdge(String, SOCPlayer, int, int, int, int, int, DisplaylessTesterClient, SOCPlayer, SOCPlayer, HashMap, Vector, int)},
+     * {@link #testOne_UndoBuild_SC_FTRI_specialEdges_undoBuildOrMoveAtSpecialEdge(String, SOCPlayer, int, int, int, int, int, DisplaylessTesterClient, SOCPlayer, SOCPlayer, HashMap, Vector, int)}.
+     * @since 2.7.00
+     */
+    private static final int NONSPECIAL_EDGE_TEST_GIFT_PORT = -2;
+
+    /**
      * For {@link #testUndoBuild_SC_FTRI_specialEdges()}, test building or moving a ship at a Special Edge.
      * @param testDesc  Test description for asserts, since this is called from multiple places and loops
      * @param cliPlAtSrv  Client player in server's game data
      * @param duringGameState  Game state to test: {@link SOCGame#ROLL_OR_CARD} or {@link SOCGame#PLAY1}
      * @param specialEdge  Build or move to this edge coordinate which is a Special Edge
      * @param specialEdgeType  Either {@link SOCBoardLarge#SPECIAL_EDGE_DEV_CARD} or {@link SOCBoardLarge#SPECIAL_EDGE_SVP};
-     *    if {@code SPECIAL_EDGE_SVP}, will also expect to gain Longest Route
+     *    if {@code SPECIAL_EDGE_SVP}, will also expect to gain Longest Route.
+     *    Or {@link #NONSPECIAL_EDGE_TEST_GIFT_PORT} to test Gift Port pickup and placement.
      * @param moveFromEdge   if moving a ship, the edge coordinate to move it from, otherwise 0
+     * @param giftPortPlaceEdge  If {@link #NONSPECIAL_EDGE_TEST_GIFT_PORT}, place the received Gift Port at this coastal edge, otherwise 0
      * @param tcli  Test client for requesting the build
      * @param cliPlAtCli  Client player at {@code tcli}
      * @param cliPlAtBot  Client player at bot; will skip game data verification at bot because it's slower and thus flaky while testing
@@ -2171,7 +2256,7 @@ public class TestActionsMessages
      */
     private StringBuilder testOne_UndoBuild_SC_FTRI_specialEdges_buildOrMoveAtSpecialEdge
         (String testDesc, final SOCPlayer cliPlAtSrv,
-         final int duringGameState, final int specialEdge, final int specialEdgeType, final int moveFromEdge,
+         final int duringGameState, final int specialEdge, final int specialEdgeType, final int moveFromEdge, final int giftPortPlaceEdge,
          final DisplaylessTesterClient tcli, final SOCPlayer cliPlAtCli, final SOCPlayer cliPlAtBot,
          final HashMap<String, SOCPlayer> cliPlViews, final Vector<EventEntry> records, final int observabilityMode)
     {
@@ -2184,6 +2269,17 @@ public class TestActionsMessages
         final int nSVP = cliPlAtSrv.getSpecialVP();
         final int nCardsTotal = cliPlAtSrv.getInventory().getTotal(),
             nCardsNew = nCardsTotal - cliPlAtSrv.getInventory().getByState(SOCInventory.PLAYABLE).size();
+        int giftPortType = -1;
+        if (specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT)
+        {
+            giftPortType = gaAtSrv.getBoard().getPortTypeFromNodeCoord(specialEdge);  // edge coord is also one of port's node coords
+            String desc = testDesc + ": prechk giftPortType(" + giftPortType + ")";
+            assertTrue(desc, giftPortType >= SOCBoard.MISC_PORT);
+            assertTrue(desc, giftPortType <= SOCBoard.WOOD_PORT);
+            assertFalse(desc, cliPlAtSrv.getPortFlag(giftPortType));
+            if (giftPortPlaceEdge > 0)
+                assertEquals(desc, -1, gaAtSrv.getBoard().getPortTypeFromNodeCoord(giftPortPlaceEdge));
+        }
 
         if (moveFromEdge == 0)
             putPiece
@@ -2212,6 +2308,25 @@ public class TestActionsMessages
                     assertEquals(desc, 1 + nSVP, cliPlAtSrv.getSpecialVP());
                     break;
 
+                case NONSPECIAL_EDGE_TEST_GIFT_PORT:
+                    assertEquals(desc, -1, ga.getBoard().getPortTypeFromNodeCoord(specialEdge));
+                    if (giftPortPlaceEdge > 0)
+                    {
+                        assertEquals(desc, SOCGame.PLACING_INV_ITEM, ga.getGameState());
+                        if (cliPlAtCli == cliPl)
+                            // only the player is sent SOCInventoryItemAction(PLACING_EXTRA)
+                        {
+                            final SOCInventoryItem item = ga.getPlacingItem();
+                            assertNotNull(desc, item);
+                            assertEquals(desc, giftPortType, -item.itype);
+                            assertFalse(desc, item.isKept());
+                            assertFalse(desc, item.isVPItem());
+                            assertFalse(desc, item.canCancelPlay);
+                            // Will soon send request to place it at giftPortPlaceEdge
+                        }
+                    }
+                    break;
+
                 default:
                     fail(testDesc + ": untested specialEdgeType " + specialEdgeType);
             }
@@ -2233,11 +2348,15 @@ public class TestActionsMessages
             final GameAction act = gaAtSrv.getLastAction();
             List<GameAction.Effect> effects = act.effects;
             assertNotNull(testDesc, effects);
-            int i = 1;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
+            int i = 0;
+            if (specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT)
+                ++i;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
                 ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
-            if (moveFromEdge == 0)
+            if ((moveFromEdge == 0) || (specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT))
                 ++i;  // DEDUCT_COST_FROM_PLAYER
+            if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (giftPortPlaceEdge > 0))
+                ++i;  // GAME_SCEN_FTRI_PORT_REMOVED
             if (effects.size() != i)
             {
                 System.err.print
@@ -2252,35 +2371,87 @@ public class TestActionsMessages
             }
             assertEquals(testDesc, i, effects.size());
 
-            GameAction.Effect e = effects.get(0);
-            assertEquals(testDesc, GameAction.EffectType.PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE, e.eType);
-            assertNotNull(testDesc, e.params);
-            assertEquals(testDesc, (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? 3 : 2, e.params.length);
-            assertEquals(testDesc, specialEdge, e.params[0]);
-            assertEquals(testDesc, specialEdgeType, e.params[1]);
-            if (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD)
-            {
-                devcardTypeAtServer = e.params[2];  // TODO actually validate this, instead of assuming it's correct
-                assertNotEquals(testDesc, -1, devcardTypeAtServer);
-            }
+            GameAction.Effect e;
+            i = 0;
 
-            i = 1;
-            if (moveFromEdge == 0)
+            if (specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT)
             {
                 e = effects.get(i);
-                assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
-                assertNull(testDesc, e.params);
+                assertEquals(testDesc, GameAction.EffectType.GAME_SCEN_FTRI_PORT_REMOVED, e.eType);
+                assertNotNull(testDesc, e.params);
+                assertEquals(testDesc, 2, e.params.length);
+                assertEquals(testDesc, specialEdge, e.params[0]);
+                assertEquals(testDesc, giftPortType, e.params[1]);
 
                 ++i;
-            }
 
-            if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
+                // TODO: ga.putPieceCommon: don't put DEDUCT_COST_FROM_PLAYER when port placement is from moving a ship 
+                //if (moveFromEdge == 0)
+                //{
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
+                    assertNull(testDesc, e.params);
+
+                    ++i;
+                //}
+            }
+            else
             {
                 e = effects.get(i);
-                assertEquals(testDesc, GameAction.EffectType.CHANGE_LONGEST_ROAD_PLAYER, e.eType);
-                assertEquals(testDesc, 2, e.params.length);
-                assertEquals(testDesc, -1, e.params[0]);
-                assertEquals(testDesc, cliPN, e.params[1]);
+                assertEquals(testDesc, GameAction.EffectType.PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE, e.eType);
+                assertNotNull(testDesc, e.params);
+                assertEquals(testDesc, (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? 3 : 2, e.params.length);
+                assertEquals(testDesc, specialEdge, e.params[0]);
+                assertEquals(testDesc, specialEdgeType, e.params[1]);
+                if (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD)
+                {
+                    devcardTypeAtServer = e.params[2];  // TODO actually validate this, instead of assuming it's correct
+                    assertNotEquals(testDesc, -1, devcardTypeAtServer);
+                }
+
+                ++i;
+                if (moveFromEdge == 0)
+                {
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
+                    assertNull(testDesc, e.params);
+
+                    ++i;
+                }
+
+                if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
+                {
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.CHANGE_LONGEST_ROAD_PLAYER, e.eType);
+                    assertEquals(testDesc, 2, e.params.length);
+                    assertEquals(testDesc, -1, e.params[0]);
+                    assertEquals(testDesc, cliPN, e.params[1]);
+                }
+            }
+        }
+
+        // if placing port, do so now and then recheck game data
+        if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (gaAtSrv.getGameState() == SOCGame.PLACING_INV_ITEM))
+        {
+            if (giftPortPlaceEdge == 0)
+                fail(testDesc + ": internal error in test: gstate PLACING_INV_ITEM but giftPortPlaceEdge == 0");
+
+            tcli.simpleRequest
+                (cliPlAtCli.getGame(), cliPlAtCli.getPlayerNumber(),
+                 SOCSimpleRequest.TRADE_PORT_PLACE, giftPortPlaceEdge, 0);
+            try { Thread.sleep(65); }
+            catch(InterruptedException e) {}
+
+            for (Map.Entry<String, SOCPlayer> ePlayer : cliPlViews.entrySet())
+            {
+                final String desc = testDesc + ": " + ePlayer.getKey();
+                final SOCPlayer cliPl = ePlayer.getValue();
+                if (cliPlAtBot == cliPl)
+                    continue;
+                SOCGame ga = cliPl.getGame();
+
+                assertTrue(desc, cliPl.getPortFlag(giftPortType));
+                assertEquals(desc, giftPortType, ga.getBoard().getPortTypeFromNodeCoord(giftPortPlaceEdge));
             }
         }
 
@@ -2292,7 +2463,9 @@ public class TestActionsMessages
                 ((moveFromEdge == 0) ? new String[]{"all:SOCPlayerElements:", "|playerNum=5|actionType=LOSE|e3=1,e5=1"} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? new String[]{"p5:SOCDevCardAction:", "|playerNum=5|actionType=DRAW|cardType=" + devcardTypeAtServer} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? new String[]{"!p5:SOCDevCardAction:", "|playerNum=5|actionType=DRAW|cardType=" + Integer.toString(observabilityMode == 0 ? 0 : devcardTypeAtServer)} : null),
-                {"all:SOCSimpleAction:", "|pn=-1|actType=4|v1=" + specialEdge + "|v2=0"},
+                ((specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=-1|actType=4|v1=" + specialEdge + "|v2=0"} : null),
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=5|actType=1002|v1=" + specialEdge + "|v2=" + giftPortType} : null),
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"p5:SOCInventoryItemAction:", "|playerNum=5|action=PLACING_EXTRA|itemType=" + (-giftPortType) + "|kept=false|isVP=false|canCancel=false"} : null),
                 ((moveFromEdge == 0) ? new String[]{"all:SOCGameServerText:", "|text=" + cliName + " built a ship."} : null),
                 ((moveFromEdge == 0)
                     ? new String[]{"all:SOCPutPiece:", "|playerNumber=5|pieceType=3|coord=" + Integer.toHexString(specialEdge)}
@@ -2301,7 +2474,11 @@ public class TestActionsMessages
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) ? new String[]{"all:SOCGameElements:", "|e6=5"} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) ? new String[]{"all:SOCSVPTextMessage:", "|pn=5|svp=1|desc=a gift from the Forgotten Tribe"} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) ? new String[]{"all:SOCPlayerElement:", "|playerNum=5|actionType=SET|elementType=102|amount=1"} : null),
-                ((moveFromEdge == 0) ? new String[]{"all:SOCGameState:", "|state=" + duringGameState} : null),
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT)
+                    ? new String[]{"all:SOCGameState:", "|state=42"}
+                    : ((moveFromEdge == 0) ? new String[]{"all:SOCGameState:", "|state=" + duringGameState} : null)),
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCGameState:", "|state=" + duringGameState} : null),
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleRequest:", "|pn=5|reqType=1001|v1=" + giftPortPlaceEdge + "|v2=" + giftPortType} : null),
             }, false);
     }
 
@@ -2312,8 +2489,10 @@ public class TestActionsMessages
      * @param duringGameState  Game state to test: {@link SOCGame#ROLL_OR_CARD} or {@link SOCGame#PLAY1}
      * @param specialEdge  Undo build/move at this edge coordinate which is a Special Edge
      * @param specialEdgeType  Either {@link SOCBoardLarge#SPECIAL_EDGE_DEV_CARD} or {@link SOCBoardLarge#SPECIAL_EDGE_SVP};
-     *    if {@code SPECIAL_EDGE_SVP}, will also expect to undo gaining Longest Route
+     *    if {@code SPECIAL_EDGE_SVP}, will also expect to undo gaining Longest Route.
+     *    Or {@link #NONSPECIAL_EDGE_TEST_GIFT_PORT} to test undo build/move which caused Gift Port pickup and placement.
      * @param moveFromEdge  if undoing a move, the edge coordinate where ship was moved from, otherwise 0
+     * @param giftPortPlaceEdge  If {@link #NONSPECIAL_EDGE_TEST_GIFT_PORT}, place the received Gift Port at this coastal edge, otherwise 0
      * @param tcli  Test client for requesting the undo
      * @param cliPlAtCli  Client player at {@code tcli}
      * @param cliPlAtBot  Client player at bot; will skip game data verification at bot because it's slower and thus flaky while testing
@@ -2325,7 +2504,7 @@ public class TestActionsMessages
      */
     private StringBuilder testOne_UndoBuild_SC_FTRI_specialEdges_undoBuildOrMoveAtSpecialEdge
         (String testDesc, final SOCPlayer cliPlAtSrv,
-         final int duringGameState, final int specialEdge, final int specialEdgeType, final int moveFromEdge,
+         final int duringGameState, final int specialEdge, final int specialEdgeType, final int moveFromEdge, final int giftPortPlaceEdge,
          final DisplaylessTesterClient tcli, final SOCPlayer cliPlAtCli, final SOCPlayer cliPlAtBot,
          final HashMap<String, SOCPlayer> cliPlViews, final Vector<EventEntry> records, final int observabilityMode)
     {
@@ -2339,6 +2518,18 @@ public class TestActionsMessages
         final int nSVP = cliPlAtSrv.getSpecialVP();
         final int nCardsTotal = cliPlAtSrv.getInventory().getTotal(),
             nCardsNew = nCardsTotal - cliPlAtSrv.getInventory().getByState(SOCInventory.PLAYABLE).size();
+        int giftPortType = -1;
+        if (specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT)
+        {
+            if (giftPortPlaceEdge > 0)
+                giftPortType = gaAtSrv.getBoard().getPortTypeFromNodeCoord(giftPortPlaceEdge);  // edge coord is also one of port's node coords
+            // TODO else: should be in inventory (test is not yet impl'd)
+            String desc = testDesc + ": prechk giftPortType(" + giftPortType + ")";
+            assertTrue(desc, giftPortType >= SOCBoard.MISC_PORT);
+            assertTrue(desc, giftPortType <= SOCBoard.WOOD_PORT);
+            assertTrue(desc, cliPlAtSrv.getPortFlag(giftPortType));
+            assertEquals(desc, -1, gaAtSrv.getBoard().getPortTypeFromNodeCoord(specialEdge));
+        }
 
         undoPutOrMovePiece
             (gaName, cliPN, SOCPlayingPiece.SHIP, specialEdge, moveFromEdge,
@@ -2363,6 +2554,15 @@ public class TestActionsMessages
                     assertEquals(desc, nSVP - 1, cliPlAtSrv.getSpecialVP());
                     break;
 
+                case NONSPECIAL_EDGE_TEST_GIFT_PORT:
+                    assertEquals(desc, giftPortType, ga.getBoard().getPortTypeFromNodeCoord(specialEdge));
+                    if (giftPortPlaceEdge > 0)
+                    {
+                        assertFalse(desc, cliPl.getPortFlag(giftPortType));
+                        assertEquals(desc, -1, ga.getBoard().getPortTypeFromNodeCoord(giftPortPlaceEdge));
+                    }
+                    break;
+
                 default:
                     fail(testDesc + ": untested specialEdgeType " + specialEdgeType);
             }
@@ -2384,10 +2584,14 @@ public class TestActionsMessages
             final GameAction act = gaAtSrv.getLastAction();
             List<GameAction.Effect> effects = act.effects;
             assertNotNull(testDesc, effects);
-            int i = 1;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
+            int i = 0;
+            if (specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT)
+                ++i;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
                 ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
-            if (moveFromEdge == 0)
+            if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT))
+                i += 3;  // GAME_SCEN_FTRI_PORT_REMOVED, DEDUCT_COST_FROM_PLAYER, GAME_SCEN_FTRI_PORT_PLACED
+            else if (moveFromEdge == 0)
                 ++i;  // DEDUCT_COST_FROM_PLAYER
             if (effects.size() != i)
             {
@@ -2403,26 +2607,58 @@ public class TestActionsMessages
             }
             assertEquals(testDesc, i, effects.size());
 
+            i = 0;
             GameAction.Effect e = effects.get(0);
-            assertEquals(testDesc, GameAction.EffectType.PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE, e.eType);
-            assertNotNull(testDesc, e.params);
-            assertEquals(testDesc, (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? 3 : 2, e.params.length);
-            assertEquals(testDesc, specialEdge, e.params[0]);
-            assertEquals(testDesc, specialEdgeType, e.params[1]);
-            if (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD)
+            if ((specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT))
             {
-                devcardTypeAtServer = e.params[2];  // TODO actually validate this, instead of assuming it's correct
-                assertNotEquals(testDesc, -1, devcardTypeAtServer);
-            }
+                assertEquals(testDesc, GameAction.EffectType.PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE, e.eType);
+                assertNotNull(testDesc, e.params);
+                assertEquals(testDesc, (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? 3 : 2, e.params.length);
+                assertEquals(testDesc, specialEdge, e.params[0]);
+                assertEquals(testDesc, specialEdgeType, e.params[1]);
+                if (specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD)
+                {
+                    devcardTypeAtServer = e.params[2];  // TODO actually validate this, instead of assuming it's correct
+                    assertNotEquals(testDesc, -1, devcardTypeAtServer);
+                }
 
-            i = 1;
-            if (moveFromEdge == 0)
-            {
+                ++i;
+
+                if (moveFromEdge == 0)
+                {
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
+                    assertNull(testDesc, e.params);
+
+                    ++i;
+                }
+
+            } else {
+                assertEquals(testDesc, GameAction.EffectType.GAME_SCEN_FTRI_PORT_REMOVED, e.eType);
+                assertNotNull(testDesc, e.params);
+                assertEquals(testDesc, 2, e.params.length);
+                assertEquals(testDesc, specialEdge, e.params[0]);
+                assertEquals(testDesc, giftPortType, e.params[1]);
+
+                ++i;
+
+                // TODO game undo methods should deduct cost only if gift oort came from building a ship (not moving it)
                 e = effects.get(i);
                 assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
                 assertNull(testDesc, e.params);
 
                 ++i;
+
+                if (giftPortPlaceEdge > 0)
+                {
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.GAME_SCEN_FTRI_PORT_PLACED, e.eType);
+                    assertEquals(testDesc, 2, e.params.length);
+                    assertEquals(testDesc, giftPortPlaceEdge, e.params[0]);
+                    assertEquals(testDesc, giftPortType, e.params[1]);
+
+                    ++i;
+                }
             }
 
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
@@ -2443,9 +2679,12 @@ public class TestActionsMessages
                     + ((moveFromEdge != 0) ? "|movedFromCoord=" + Integer.toHexString(moveFromEdge) : "")},
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_DEV_CARD) ? new String[]{"all:SOCDevCardAction:", "|playerNum=5|actionType=REMOVE_NEW|cardType=" + devcardTypeAtServer} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) ? new String[]{"all:SOCPlayerElement:", "|playerNum=5|actionType=SET|elementType=102|amount=" + (nSVP - 1)} : null),
-                {"all:SOCSimpleAction", "|pn=-1|actType=4|v1=" + specialEdge + "|v2=" + specialEdgeType},
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleRequest:", "|pn=5|reqType=1001|v1=" + specialEdge + "|v2=" + giftPortType} : null),
+                ((specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=-1|actType=4|v1=" + specialEdge + "|v2=" + specialEdgeType} : null),
                 ((moveFromEdge == 0) ? new String[]{"all:SOCPlayerElements:", "|playerNum=5|actionType=GAIN|e3=1,e5=1"} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1) ? new String[]{"all:SOCLongestRoad:", "|playerNumber=-1"} : null),
+                (((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (moveFromEdge != 0)) ? new String[]{"all:SOCPlayerElements:", "|playerNum=5|actionType=GAIN|e3=1,e5=1"} : null),  // TODO shouldn't do so if undoing move ship
+                ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=5|actType=1002|v1=" + giftPortPlaceEdge + "|v2=" + giftPortType} : null),
                 {"all:SOCGameState:", "|state=" + duringGameState},
             }, false);
     }

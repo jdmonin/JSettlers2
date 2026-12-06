@@ -108,7 +108,9 @@ JARs for recent JSettlers versions can be downloaded from
 	- AskDialog, NotifyDialog can now render basic html docs using JLabel
 	- To help unit tests:
 	    - SOCGame.initAtServer now calls startGame_setupDevCards
-	    - SOCDisplaylessPlayerClient: To distinguish bots from observers, thread name prefix is now `displess-netread` when not running at a SOCRobotClient
+	    - SOCDisplaylessPlayerClient:
+	        - To distinguish bots from observers, thread name prefix is now `displess-netread` when not running at a SOCRobotClient
+	        - Update game data at observers: Handle SOCSimpleRequest instead of ignoring it (SOCRobotBrain already handles it)
 	- To help unit tests which create games:
 	    - TestRecorder:
 	        - New convenience methods createJoinNewGame, connectCreateJoinNewGame
