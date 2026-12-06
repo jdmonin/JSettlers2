@@ -106,7 +106,9 @@ JARs for recent JSettlers versions can be downloaded from
 	        - MODEL_VERSION still 2400; earlier server versions will ignore new fields while loading a savegame
 	- Robots: If SOCGame.restoreLargestArmyState called before saveLargestArmyState, do nothing
 	- AskDialog, NotifyDialog can now render basic html docs using JLabel
-	- To help unit tests, SOCGame.initAtServer now calls startGame_setupDevCards
+	- To help unit tests:
+	    - SOCGame.initAtServer now calls startGame_setupDevCards
+	    - SOCDisplaylessPlayerClient: To distinguish bots from observers, thread name prefix is now `displess-netread` when not running at a SOCRobotClient
 	- To help unit tests which create games:
 	    - TestRecorder:
 	        - New convenience methods createJoinNewGame, connectCreateJoinNewGame

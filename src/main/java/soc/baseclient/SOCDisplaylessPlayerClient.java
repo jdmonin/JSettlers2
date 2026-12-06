@@ -303,7 +303,8 @@ public class SOCDisplaylessPlayerClient implements Runnable
         // Thread name for debug
         try
         {
-            Thread.currentThread().setName("robot-netread-" + nickname);
+            Thread.currentThread().setName
+                (((this instanceof SOCRobotClient) ? "robot-netread-" : "displess-netread-") + nickname);
         }
         catch (Throwable th) {}
 
