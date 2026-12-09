@@ -2453,6 +2453,61 @@ public class TestActionsMessages
                 assertTrue(desc, cliPl.getPortFlag(giftPortType));
                 assertEquals(desc, giftPortType, ga.getBoard().getPortTypeFromNodeCoord(giftPortPlaceEdge));
             }
+
+            // check new effects list at server
+            final GameAction act = gaAtSrv.getLastAction();
+            List<GameAction.Effect> effects = act.effects;
+            assertNotNull(testDesc, effects);
+            int i = 1;  // GAME_SCEN_FTRI_PORT_REMOVED
+            // if ((moveFromEdge == 0)   TODO should be only for builds, not moves
+            ++i;  // DEDUCT_COST_FROM_PLAYER
+            if (giftPortPlaceEdge > 0)
+                ++i;  // GAME_SCEN_FTRI_PORT_PLACED
+            if (effects.size() != i)
+            {
+                System.err.print
+                    (testDesc + ": buildOrMoveAtSpecialEdge: moveFromEdge=0x" + Integer.toHexString(moveFromEdge) + ": mismatch effects.size() != " + i
+                     + ". Observed effect types are [");
+                for (GameAction.Effect e : act.effects)
+                {
+                    System.err.print(' ');
+                    System.err.print(e.eType);
+                }
+                System.err.println(']');
+            }
+            assertEquals(testDesc, i, effects.size());
+
+            GameAction.Effect e;
+            i = 0;
+
+            e = effects.get(i);
+            assertEquals(testDesc, GameAction.EffectType.GAME_SCEN_FTRI_PORT_REMOVED, e.eType);
+            assertNotNull(testDesc, e.params);
+            assertEquals(testDesc, 2, e.params.length);
+            assertEquals(testDesc, specialEdge, e.params[0]);
+            assertEquals(testDesc, giftPortType, e.params[1]);
+
+            ++i;
+
+            // TODO: ga.putPieceCommon: don't put DEDUCT_COST_FROM_PLAYER when port placement is from moving a ship
+            //if (moveFromEdge == 0)
+            //{
+                e = effects.get(i);
+                assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
+                assertNull(testDesc, e.params);
+
+                ++i;
+            //}
+
+            if (giftPortPlaceEdge > 0)
+            {
+                e = effects.get(i);
+                assertEquals(testDesc, GameAction.EffectType.GAME_SCEN_FTRI_PORT_PLACED, e.eType);
+                assertNotNull(testDesc, e.params);
+                assertEquals(testDesc, 2, e.params.length);
+                assertEquals(testDesc, giftPortPlaceEdge, e.params[0]);
+                assertEquals(testDesc, giftPortType, e.params[1]);
+            }
         }
 
         // check results
