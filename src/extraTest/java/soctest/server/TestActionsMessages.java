@@ -2353,7 +2353,7 @@ public class TestActionsMessages
                 ++i;  // PLAYER_SCEN_FTRI_REACHED_SPECIAL_EDGE
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
                 ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
-            if ((moveFromEdge == 0) || (specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT))
+            if (moveFromEdge == 0)
                 ++i;  // DEDUCT_COST_FROM_PLAYER
             if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (giftPortPlaceEdge > 0))
                 ++i;  // GAME_SCEN_FTRI_PORT_REMOVED
@@ -2385,15 +2385,14 @@ public class TestActionsMessages
 
                 ++i;
 
-                // TODO: ga.putPieceCommon: don't put DEDUCT_COST_FROM_PLAYER when port placement is from moving a ship 
-                //if (moveFromEdge == 0)
-                //{
+                if (moveFromEdge == 0)
+                {
                     e = effects.get(i);
                     assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
                     assertNull(testDesc, e.params);
 
                     ++i;
-                //}
+                }
             }
             else
             {
@@ -2431,10 +2430,9 @@ public class TestActionsMessages
         }
 
         // if placing port, do so now and then recheck game data
-        if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (gaAtSrv.getGameState() == SOCGame.PLACING_INV_ITEM))
+        if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (giftPortPlaceEdge != 0))
         {
-            if (giftPortPlaceEdge == 0)
-                fail(testDesc + ": internal error in test: gstate PLACING_INV_ITEM but giftPortPlaceEdge == 0");
+            assertEquals(testDesc, SOCGame.PLACING_INV_ITEM, gaAtSrv.getGameState());
 
             tcli.simpleRequest
                 (cliPlAtCli.getGame(), cliPlAtCli.getPlayerNumber(),
@@ -2459,8 +2457,8 @@ public class TestActionsMessages
             List<GameAction.Effect> effects = act.effects;
             assertNotNull(testDesc, effects);
             int i = 1;  // GAME_SCEN_FTRI_PORT_REMOVED
-            // if ((moveFromEdge == 0)   TODO should be only for builds, not moves
-            ++i;  // DEDUCT_COST_FROM_PLAYER
+            if (moveFromEdge == 0)
+                ++i;  // DEDUCT_COST_FROM_PLAYER
             if (giftPortPlaceEdge > 0)
                 ++i;  // GAME_SCEN_FTRI_PORT_PLACED
             if (effects.size() != i)
@@ -2489,15 +2487,14 @@ public class TestActionsMessages
 
             ++i;
 
-            // TODO: ga.putPieceCommon: don't put DEDUCT_COST_FROM_PLAYER when port placement is from moving a ship
-            //if (moveFromEdge == 0)
-            //{
+            if (moveFromEdge == 0)
+            {
                 e = effects.get(i);
                 assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
                 assertNull(testDesc, e.params);
 
                 ++i;
-            //}
+            }
 
             if (giftPortPlaceEdge > 0)
             {
@@ -2645,8 +2642,8 @@ public class TestActionsMessages
             if ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1))
                 ++i;  // CHANGE_LONGEST_ROAD_PLAYER, because test design places 5th ship at the SVP edge
             if ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT))
-                i += 3;  // GAME_SCEN_FTRI_PORT_REMOVED, DEDUCT_COST_FROM_PLAYER, GAME_SCEN_FTRI_PORT_PLACED
-            else if (moveFromEdge == 0)
+                i += 2;  // GAME_SCEN_FTRI_PORT_REMOVED, GAME_SCEN_FTRI_PORT_PLACED
+            if (moveFromEdge == 0)
                 ++i;  // DEDUCT_COST_FROM_PLAYER
             if (effects.size() != i)
             {
@@ -2697,12 +2694,14 @@ public class TestActionsMessages
 
                 ++i;
 
-                // TODO game undo methods should deduct cost only if gift oort came from building a ship (not moving it)
-                e = effects.get(i);
-                assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
-                assertNull(testDesc, e.params);
+                if (moveFromEdge == 0)
+                {
+                    e = effects.get(i);
+                    assertEquals(testDesc, GameAction.EffectType.DEDUCT_COST_FROM_PLAYER, e.eType);
+                    assertNull(testDesc, e.params);
 
-                ++i;
+                    ++i;
+                }
 
                 if (giftPortPlaceEdge > 0)
                 {
@@ -2738,7 +2737,6 @@ public class TestActionsMessages
                 ((specialEdgeType != NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=-1|actType=4|v1=" + specialEdge + "|v2=" + specialEdgeType} : null),
                 ((moveFromEdge == 0) ? new String[]{"all:SOCPlayerElements:", "|playerNum=5|actionType=GAIN|e3=1,e5=1"} : null),
                 ((specialEdgeType == SOCBoardLarge.SPECIAL_EDGE_SVP) && (duringGameState == SOCGame.PLAY1) ? new String[]{"all:SOCLongestRoad:", "|playerNumber=-1"} : null),
-                (((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) && (moveFromEdge != 0)) ? new String[]{"all:SOCPlayerElements:", "|playerNum=5|actionType=GAIN|e3=1,e5=1"} : null),  // TODO shouldn't do so if undoing move ship
                 ((specialEdgeType == NONSPECIAL_EDGE_TEST_GIFT_PORT) ? new String[]{"all:SOCSimpleAction:", "|pn=5|actType=1002|v1=" + giftPortPlaceEdge + "|v2=" + giftPortType} : null),
                 {"all:SOCGameState:", "|state=" + duringGameState},
             }, false);
