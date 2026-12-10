@@ -4868,9 +4868,13 @@ public class SOCGame implements Serializable, Cloneable
         if ((lastAction != null) && (lastAction.actType == ActionType.BUILD_PIECE))
         {
             // change lastAction from BUILD_PIECE to MOVE_PIECE, but keep anything like revealed fog hex info
+            // except DEDUCT_COST_FROM_PLAYER (move has no cost)
             final GameAction moveAction = new GameAction
                 (lastAction, ActionType.MOVE_PIECE, sh.getType(), fromEdge, toEdge);
             moveAction.cannotUndoReason = lastAction.cannotUndoReason;
+            if (moveAction.effects != null)
+                moveAction.effects.removeIf
+                    (e -> e.eType == GameAction.EffectType.DEDUCT_COST_FROM_PLAYER);
             lastAction = moveAction;
         }
     }
