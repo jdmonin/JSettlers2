@@ -25,6 +25,7 @@ package soc.client;
 import soc.client.stats.SOCGameStatistics;
 import soc.debug.D;  // JM
 
+import soc.game.GameAction;
 import soc.game.ResourceSet;
 import soc.game.SOCBoard;
 import soc.game.SOCCity;
@@ -4774,11 +4775,19 @@ public class SOCPlayerInterface extends JFrame
                     boardUpdated();
                     if (pi.clientHand != null)
                         pi.clientHand.updateResourceTradeCosts(false);
-                    pi.printKeyed
-                        ("game.invitem.port.placed",
-                         pi.game.getPlayer(pn).getName(),
-                         strings.get(SOCBoard.getPortDescForType(value2, true)));  // "a 3:1 port", "a 2:1 clay port", etc
-                        // * "{0} has placed {1}." -> "Joe has placed a 3:1 port."
+                    boolean isUndoPlace;
+                    {
+                        final GameAction act = pi.game.getLastAction();
+                        isUndoPlace = (act != null)
+                            && ((act.actType == GameAction.ActionType.UNDO_BUILD_PIECE)
+                                || (act.actType == GameAction.ActionType.UNDO_MOVE_PIECE));
+                    }
+                    if (! isUndoPlace)
+                        pi.printKeyed
+                            ("game.invitem.port.placed",
+                             pi.game.getPlayer(pn).getName(),
+                             strings.get(SOCBoard.getPortDescForType(value2, true)));  // "a 3:1 port", "a 2:1 clay port", etc
+                            // * "{0} has placed {1}." -> "Joe has placed a 3:1 port."
                 }
                 break;
 
@@ -4839,9 +4848,19 @@ public class SOCPlayerInterface extends JFrame
             case SOCSimpleAction.TRADE_PORT_REMOVED:
                 {
                     boardUpdated();
-                    pi.printKeyed
-                        ("game.invitem.port.picked.up", plName, strings.get(SOCBoard.getPortDescForType(value2, true)));
-                        // "{0} has picked up {1} from the board." -> "Joe has picked up a 3:1 port from the board."
+                    if (pi.clientHand != null)
+                        pi.clientHand.updateResourceTradeCosts(false);
+                    boolean isUndoPlace;
+                    {
+                        final GameAction act = pi.game.getLastAction();
+                        isUndoPlace = (act != null)
+                            && ((act.actType == GameAction.ActionType.UNDO_BUILD_PIECE)
+                                || (act.actType == GameAction.ActionType.UNDO_MOVE_PIECE));
+                    }
+                    if (! isUndoPlace)
+                        pi.printKeyed
+                            ("game.invitem.port.picked.up", plName, strings.get(SOCBoard.getPortDescForType(value2, true)));
+                            // "{0} has picked up {1} from the board." -> "Joe has picked up a 3:1 port from the board."
                 }
                 break;
 
