@@ -1906,7 +1906,7 @@ import javax.swing.UIManager;
      */
     /* package */ void clickOfferAcceptButton()
     {
-        if (! offerPanel.canPlayerGiveTradeResources())
+        if ((offerPanel == null) || ! offerPanel.canPlayerGiveTradeResources())
         {
             // This is here just in case but shouldn't be needed, because
             // TradePanel should have disabled or hid Accept when player
@@ -1935,6 +1935,9 @@ import javax.swing.UIManager;
      */
     /* package */ void clickOfferRejectButton()
     {
+        if (offerPanel == null)
+            return;
+
         offerPanel.setVisible(false);
         counterOfferPanel.setVisible(false);  // might already be hidden
         checkTradePanelLayoutSize();
@@ -1951,7 +1954,10 @@ import javax.swing.UIManager;
      */
     /* package */ void clickOfferCounterButton()
     {
-        counterOfferPanel.setVisible(true);
+        if (counterOfferPanel != null)
+            counterOfferPanel.setVisible(true);
+        if (offerPanel == null)
+            return;
         offerPanel.setButtonRowVisible(false, true);
         checkTradePanelLayoutSize();
     }
@@ -3259,7 +3265,7 @@ import javax.swing.UIManager;
      */
     /* package */ boolean isShowingOfferToClientPlayer()
     {
-        return inPlay && (! playerIsClient) && offerPanel.isOfferToPlayer();
+        return inPlay && (! playerIsClient) && (offerPanel != null) && offerPanel.isOfferToPlayer();
     }
 
     /**
