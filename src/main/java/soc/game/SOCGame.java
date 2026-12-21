@@ -4058,7 +4058,10 @@ public class SOCGame implements Serializable, Cloneable
         /**
          * call putPiece() on every player so that each
          * player's updatePotentials() function gets called
+         * This also handles some special cases, like gift port pickup in scenario SC_FTRI,
+         * which may change the current game state.
          */
+        final int gameStateAtCall = gameState;
         if (! (pp instanceof SOCVillage))
         {
             for (int i = 0; i < maxPlayers; i++)
@@ -4262,9 +4265,9 @@ public class SOCGame implements Serializable, Cloneable
                 effects = new ArrayList<>();
             effects.add(new GameAction.Effect(EffectType.DEDUCT_COST_FROM_PLAYER));
         }
-        else if ((gameState == PLACING_FREE_ROAD1) || (gameState == PLACING_FREE_ROAD2))
+        if ((gameStateAtCall == PLACING_FREE_ROAD1) || (gameStateAtCall == PLACING_FREE_ROAD2))
         {
-            oldNewGS = new int[]{gameState, 0};  // will fill in newGS after advanceTurnStateAfterPutPiece()
+            oldNewGS = new int[]{gameStateAtCall, 0};  // will fill in newGS after advanceTurnStateAfterPutPiece()
             if (effects == null)
                 effects = new ArrayList<>();
             effects.add(new GameAction.Effect(EffectType.CHANGE_GAMESTATE, oldNewGS));
