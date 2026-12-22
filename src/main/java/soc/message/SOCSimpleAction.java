@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2013-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2013-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -157,7 +157,8 @@ public class SOCSimpleAction extends SOCMessageTemplate4i
 
     /**
      * The current player has removed a trade port from the board.
-     * {@code value1} is the former port's edge coordinate, {@code value2} is the port type.
+     * {@code value1} is the former port's edge coordinate, {@code value2} is the port type
+     * (from {@link soc.game.SOCBoard#getPortTypeFromNodeCoord(int)}).
      * Sent to entire game.  If the player must place the port immediately, server will soon send
      * {@link SOCGameState}({@link SOCGame#PLACING_INV_ITEM PLACING_INV_ITEM}) among other messages.
      *<P>

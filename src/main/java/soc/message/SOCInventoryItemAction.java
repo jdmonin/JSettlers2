@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2013,2016-2020,2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2013,2016-2020,2025-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -64,7 +64,8 @@ import soc.game.SOCInventoryItem;     // for javadoc's use
  *<UL>
  * <LI> {@link SOCGameOptionSet#K_SC_FTRI _SC_FTRI}: Trade ports received as gifts. <BR>
  *   In state {@link SOCGame#PLAY1} or {@link SOCGame#SPECIAL_BUILDING}, current player sends this when they
- *   have a port in their inventory.  {@code itemType} is the negative of the port type to play.
+ *   have a port in their inventory.  {@code itemType} is the negative of the port type to play
+ *   (from {@link soc.game.SOCBoard#getPortTypeFromNodeCoord(int)}).
  *  <P>
  *   If they can place now, server broadcasts SOCInventoryItemAction({@link #PLAYED}) to the game to remove
  *   it from player's inventory, then sends {@link SOCGameState}({@link SOCGame#PLACING_INV_ITEM PLACING_INV_ITEM}).
