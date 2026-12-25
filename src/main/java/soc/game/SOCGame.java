@@ -3706,7 +3706,21 @@ public class SOCGame implements Serializable, Cloneable
                 if (gameState != UNDOING_ACTION)
                 {
                     if (oldGameState != SPECIAL_BUILDING)
-                        oldGameState = (gameState == SPECIAL_BUILDING) ? SPECIAL_BUILDING : PLAY1;
+                    {
+                        switch (gameState)
+                        {
+                        case PLACING_FREE_ROAD1:
+                            oldGameState = PLACING_FREE_ROAD2;  // for 2nd free placement after placing port
+                            break;
+
+                        case SPECIAL_BUILDING:
+                            oldGameState = SPECIAL_BUILDING;
+                            break;
+
+                        default:
+                            oldGameState = PLAY1;
+                        }
+                    }
                     gameState = PLACING_INV_ITEM;
                 }
             }
@@ -3771,7 +3785,8 @@ public class SOCGame implements Serializable, Cloneable
     /**
      * For scenario option {@link SOCGameOptionSet#K_SC_FTRI _SC_FTRI} in game state {@link #PLACING_INV_ITEM},
      * place the "gift" port at this edge for current player. The port in {@link #getPlacingItem()} will be placed.
-     * State becomes previous state ({@link #PLAY1} or {@link #SPECIAL_BUILDING}).
+     * State becomes previous state ({@link #PLAY1} or {@link #SPECIAL_BUILDING}),
+     * or {@link #PLACING_FREE_ROAD2} instead of previous {@code PLACING_FREE_ROAD1}.
      * Calls {@link #setPlacingItem(SOCInventoryItem) setPlacingItem(null)}.
      *<P>
      * Assumes {@link #canPlacePort(SOCPlayer, int)} has already been called to validate.
@@ -3797,6 +3812,7 @@ public class SOCGame implements Serializable, Cloneable
         final int ptype = -placingItem.itype;
         placePort(players[currentPlayerNumber], edge, ptype);  // clears placingItem
         gameState = oldGameState;
+            // in Free Placement, removePort set oldGameState to PLACING_FREE_ROAD2 to prevent an extra free road/ship
 
         return ptype;
     }

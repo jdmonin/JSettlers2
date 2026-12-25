@@ -223,6 +223,7 @@ public class GameAction
      * @return  True if {@link #actType} == {@link GameAction.ActionType#BUILD_PIECE BUILD_PIECE}
      *    and {@link #effects} include a {@link GameAction.EffectType#CHANGE_GAMESTATE CHANGE_GAMESTATE}
      *    from {@link SOCGame#PLACING_FREE_ROAD1} to {@link SOCGame#PLACING_FREE_ROAD2}
+     *    (or sometimes {@link SOCGame#PLACING_INV_ITEM})
      * @since 2.7.00
      */
     public boolean isBuildingFreeRoad1()
@@ -233,7 +234,7 @@ public class GameAction
         for (Effect e : effects)
             if ((e.eType == EffectType.CHANGE_GAMESTATE)
                 && e.params[0] == SOCGame.PLACING_FREE_ROAD1
-                && e.params[1] == SOCGame.PLACING_FREE_ROAD2)
+                && (e.params[1] == SOCGame.PLACING_FREE_ROAD2 || e.params[1] == SOCGame.PLACING_INV_ITEM))
                 return true;
 
         return false;
