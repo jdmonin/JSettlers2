@@ -407,8 +407,19 @@ As a non-admin non-debug user, start playing a game. These should all work:
   - Trading ports as Special Items in player inventory
       - Add a trading port into your player's inventory
           - Either: Use debug command `*SCEN* giveport 4 0 debug`
-          - Or: Build ships to a "gift" trade port (must place right away),
-            then past that to a second one (goes into inventory)
+          - Or to test more details of Gift Ports:
+              - Get a Road Building card: `dev: 1 debug`, end turn
+              - On next turn, build ships towards a "gift" trade port, so your next ship build will be at the gift port
+              - In your hand panel, right-click the resource type of the gift port (if 3:1, any resource), menu should show "Trade 4" for bank trade (don't actually trade)
+              - Play Road Building card
+              - Build a ship at the gift port, place port
+              - In your hand panel, right-click the resource type of the gift port, menu should show Trade 2 or 3
+              - You should be prompted for 2nd free road/ship
+              - Undo and redo that ship build
+                  - When you undo, port should return to its original position, and bank trade menu should show Trade 4
+              - You should be prompted again for 2nd free road/ship
+              - Keep building ships to a second gift port
+              - That gift port should go into inventory, because nowhere to immediately place it
       - Leave and rejoin the game
       - Trading port should still be in inventory
       - Build another coastal settlement
