@@ -1735,6 +1735,7 @@ public class TestRecorder
         }
 
         assertEquals(SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         assertEquals
             ("field == isForKnightCard which is " + isForKnightCard, isForKnightCard, ga.isPlacingRobberForKnightCard());
         tcli.choosePlayer(ga, SOCChoosePlayer.CHOICE_MOVE_ROBBER);
@@ -1742,6 +1743,7 @@ public class TestRecorder
         try { Thread.sleep(60); }
         catch(InterruptedException e) {}
         assertEquals(SOCGame.PLACING_ROBBER, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         assertEquals
             ("field == isForKnightCard which is " + isForKnightCard, isForKnightCard, ga.isPlacingRobberForKnightCard());
         tcli.moveRobber(ga, cliPl, MOVE_ROBBER_STEAL_SEQUENCE_NEW_HEX);
@@ -1754,6 +1756,8 @@ public class TestRecorder
         final int resType = robRes.getLoot();
         assertTrue(resType > 0);
         assertFalse(ga.isPlacingRobberForKnightCard());  // placement is complete
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
         final String[][] SEQ = new String[][]
             {

@@ -278,6 +278,7 @@ public class TestActionsMessages
             catch(InterruptedException e) {}
             assertEquals(SOCGame.PLACING_SETTLEMENT, ga.getGameState());
             assertEquals(SOCGame.PLACING_SETTLEMENT, gaAtCli.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
             assertArrayEquals(new int[]{2, 3, 2, 3, 3}, cliPl.getResources().getAmounts(false));
         }
         tcli.putPiece(ga, new SOCSettlement(cliPl, SETTLEMENT_NODE, board));
@@ -289,6 +290,7 @@ public class TestActionsMessages
         assertEquals(2, cliPlAtCli.getNumPieces(SOCPlayingPiece.SETTLEMENT));
         assertEquals(3, cliPl.getPublicVP());
         assertEquals(3, cliPlAtCli.getPublicVP());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         assertArrayEquals(new int[]{2, 3, 2, 3, 3}, cliPl.getResources().getAmounts(false));
 
         GameAction act = ga.getLastAction();
@@ -341,6 +343,7 @@ public class TestActionsMessages
             catch(InterruptedException e) {}
             assertEquals(SOCGame.PLACING_CITY, ga.getGameState());
             assertEquals(SOCGame.PLACING_CITY, gaAtCli.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
             assertArrayEquals(new int[]{2, 0, 2, 1, 3}, cliPl.getResources().getAmounts(false));
         }
         tcli.putPiece(ga, new SOCCity(cliPl, SETTLEMENT_NODE, board));
@@ -354,6 +357,7 @@ public class TestActionsMessages
         assertEquals(3, cliPlAtCli.getNumPieces(SOCPlayingPiece.SETTLEMENT));
         assertEquals(4, cliPl.getPublicVP());
         assertEquals(4, cliPlAtCli.getPublicVP());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         assertArrayEquals(new int[]{2, 0, 2, 1, 3}, cliPl.getResources().getAmounts(false));
 
         act = ga.getLastAction();
@@ -414,6 +418,7 @@ public class TestActionsMessages
             catch(InterruptedException e) {}
             assertEquals(SOCGame.PLACING_SHIP, ga.getGameState());
             assertEquals(SOCGame.PLACING_SHIP, gaAtCli.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
             assertArrayEquals(new int[]{2, 0, 1, 1, 2}, cliPl.getResources().getAmounts(false));
         }
         tcli.putPiece(ga, new SOCShip(cliPl, SHIP_EDGE, board));
@@ -426,6 +431,7 @@ public class TestActionsMessages
         assertNull(ga.canMoveShip(CLIENT_PN, SHIP_EDGE));
         assertNull(gaAtCli.canMoveShip(CLIENT_PN, SHIP_EDGE));
         assertArrayEquals(new int[]{2, 0, 1, 1, 2}, cliPl.getResources().getAmounts(false));
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         shipsThisTurnListAtCli = gaAtCli.getShipsPlacedThisTurn();
         assertEquals(2, shipsThisTurnListAtCli.size());
         assertTrue(shipsThisTurnListAtCli.contains(Integer.valueOf(SHIP_EDGE)));
@@ -1046,8 +1052,11 @@ public class TestActionsMessages
             assertNotNull(pieceCheckDesc, p);
             assertEquals(pieceCheckDesc, pieceType, p.getType());
         }
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtCli.getGameState());
         if (movedFromCoord == 0)
         {
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
             assertEquals(testDesc, startPieceCount - 1, cliPl.getNumPieces(pieceType));
             assertEquals(testDesc, startPieceCount - 1, cliPlAtCli.getNumPieces(pieceType));
         }
@@ -1202,6 +1211,10 @@ public class TestActionsMessages
             assertNull(testDesc + ": srv: cleared it", board.settlementAtNode(pieceCoord));
             assertNull(testDesc + ": cli: cleared it", boardAtCli.roadOrShipAtEdge(pieceCoord));
         }
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtCli.getGameState());
+        if (movedFromCoord == 0)
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
         assertEquals(startPieceCount, cliPl.getNumPieces(pieceType));
         assertEquals(startPieceCount, cliPlAtCli.getNumPieces(pieceType));
         assertEquals(startingVP, cliPl.getPublicVP());
@@ -1960,6 +1973,7 @@ public class TestActionsMessages
                  tcli, cliPlAtCli, cliPlAtBot, cliPlViews,
                  SOCPlayer.SHIP_COUNT - i - 1, null, 1);
             if (i == 1)
+            {
                 for (SOCGame ga : gameViews.values())
                 {
                     // clear shipsPlacedThisTurn, so later we can move 2nd ship placed
@@ -1967,6 +1981,8 @@ public class TestActionsMessages
                     assertEquals(SOCGame.PLAY1, ga.getGameState());
                     assertTrue(ga.getShipsPlacedThisTurn().isEmpty());
                 }
+                assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
+            }
         }
 
         /** now test building at Special Edges: */
@@ -2889,6 +2905,7 @@ public class TestActionsMessages
         try { Thread.sleep(60); }
         catch(InterruptedException e) {}
         assertEquals(SOCGame.WAITING_FOR_MONOPOLY, gaAtSrv.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         assertEquals(1, cliPlAtSrv.numMONOCards);
         expectedCardsPlayed.add(SOCDevCardConstants.MONO);
         assertEquals(expectedCardsPlayed, cliPlAtSrv.getDevCardsPlayed());
@@ -2929,6 +2946,7 @@ public class TestActionsMessages
             try { Thread.sleep(60); }
             catch(InterruptedException e) {}
             assertEquals(SOCGame.WAITING_FOR_DISCOVERY, gaAtSrv.getGameState());
+            assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
             assertEquals(1, cliPlAtSrv.numDISCCards);
             expectedCardsPlayed.add(SOCDevCardConstants.DISC);
             assertEquals(expectedCardsPlayed, cliPlAtSrv.getDevCardsPlayed());
@@ -2976,6 +2994,7 @@ public class TestActionsMessages
             assertEquals(SOCGame.PLACING_FREE_ROAD1, ga.getGameState());
             assertTrue(ga.doesCancelRoadBuildingReturnCard());
         }
+        assertEquals("road building doesn't use or change oldGameState", SOCGame.PLAY1, gaAtSrv.getOldGameState());
         for (SOCPlayer cliPl : cliPlEverywhere)
             assertEquals(1, cliPl.numRBCards);
         expectedCardsPlayed.add(SOCDevCardConstants.ROADS);
@@ -3009,6 +3028,7 @@ public class TestActionsMessages
                 assertArrayEquals(new int[]{SOCGame.PLACING_FREE_ROAD1, SOCGame.PLACING_FREE_ROAD2}, e.params);
             }
         }
+        assertEquals("road building doesn't use or change oldGameState", SOCGame.PLAY1, gaAtSrv.getOldGameState());
         tcli.putPiece(gaAtSrv, new SOCRoad(cliPlAtSrv, ROAD_EDGE_2, board));
 
         try { Thread.sleep(60); }
@@ -3050,6 +3070,7 @@ public class TestActionsMessages
                 }
             }
         }
+        assertEquals("road building doesn't use or change oldGameState", SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         StringBuilder comparesRoadBuild = TestRecorder.compareRecordsToExpected
             (records, new String[][]
@@ -3093,6 +3114,7 @@ public class TestActionsMessages
 
         assertNotEquals("pirate not moved there yet", PIRATE_HEX, board.getPirateHex());
         assertFalse(gaAtSrv.isPlacingRobberForKnightCard());  // not yet placing robber/pirate
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         cliPlAtSrv.setPlayedDevCard(false);
         tcli.playDevCard(gaAtSrv, SOCDevCardConstants.KNIGHT);
 
@@ -3103,12 +3125,14 @@ public class TestActionsMessages
         expectedCardsPlayed.add(SOCDevCardConstants.KNIGHT);
         assertEquals(expectedCardsPlayed, cliPlAtSrv.getDevCardsPlayed());
         assertEquals(SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, gaAtSrv.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         assertTrue(gaAtSrv.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
         tcli.choosePlayer(gaAtSrv, SOCChoosePlayer.CHOICE_MOVE_PIRATE);
 
         try { Thread.sleep(60); }
         catch(InterruptedException e) {}
         assertEquals(SOCGame.PLACING_PIRATE, gaAtSrv.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         assertTrue(gaAtSrv.isPlacingRobberForKnightCard());  // currently placing it
         tcli.moveRobber(gaAtSrv, cliPlAtSrv, -PIRATE_HEX);
 
@@ -3116,6 +3140,7 @@ public class TestActionsMessages
         catch(InterruptedException e) {}
         assertEquals("new pirateHex", PIRATE_HEX, board.getPirateHex());
         assertEquals(SOCGame.PLAY1, gaAtSrv.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         SOCMoveRobberResult robRes = gaAtSrv.getRobberyResult();
         assertNotNull(robRes);
         int resType = robRes.getLoot();
@@ -3198,12 +3223,14 @@ public class TestActionsMessages
             assertEquals(6, cliPlAtSrv.getPublicVP());
             assertEquals(cliPlAtSrv, gaAtSrv.getPlayerWithLargestArmy());
             assertEquals(SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, gaAtSrv.getGameState());
+            assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
             assertTrue(gaAtSrv.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
             tcli.choosePlayer(gaAtSrv, SOCChoosePlayer.CHOICE_MOVE_ROBBER);
 
             try { Thread.sleep(60); }
             catch(InterruptedException e) {}
             assertEquals(SOCGame.PLACING_ROBBER, gaAtSrv.getGameState());
+            assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
             assertTrue(gaAtSrv.isPlacingRobberForKnightCard());  // currently placing it
 
             if (testedCancel == 0)
@@ -3229,6 +3256,7 @@ public class TestActionsMessages
         try { Thread.sleep(60); }
         catch(InterruptedException e) {}
         assertEquals(SOCGame.PLAY1, gaAtSrv.getGameState());
+        assertEquals(SOCGame.PLAY1, gaAtSrv.getOldGameState());
         assertEquals("new robberHex", ROBBER_HEX, board.getRobberHex());
         robRes = gaAtSrv.getRobberyResult();
         assertNotNull(robRes);
@@ -5065,6 +5093,7 @@ public class TestActionsMessages
 
     /**
      * Test asking for Special Building Phase (SBP) in a 6-player game.
+     * Builds a road (with and without build request first), requests but cancels building another.
      * Uses same savegame artifact {@code "test6p-sbp"} as {@link TestLoadgame#testLoad6PlayerSBP()}.
      */
     @Test
@@ -5162,6 +5191,51 @@ public class TestActionsMessages
         try { Thread.sleep(60); }
         catch(InterruptedException e) {}
         assertTrue("built road at 0x82", board.roadOrShipAtEdge(0x82) instanceof SOCRoad);
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+        assertEquals(12, clientPlayer.getNumPieces(SOCPlayingPiece.ROAD));
+
+        // buy, then cancel during placement
+
+        assertArrayEquals(new int[]{3, 0, 0, 0, 2}, clientPlayer.getResources().getAmounts(false));
+
+        tcli1.buildRequest(ga, SOCPlayingPiece.ROAD);
+
+        try { Thread.sleep(60); }
+        catch(InterruptedException e) {}
+        assertEquals(SOCGame.PLACING_ROAD, ga.getGameState());
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+        assertArrayEquals(new int[]{2, 0, 0, 0, 1}, clientPlayer.getResources().getAmounts(false));
+
+        tcli1.cancelBuildRequest(ga, SOCPlayingPiece.ROAD);
+
+        try { Thread.sleep(60); }
+        catch(InterruptedException e) {}
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+        assertArrayEquals(new int[]{3, 0, 0, 0, 2}, clientPlayer.getResources().getAmounts(false));
+
+        // buy & build during SBP
+
+        assertArrayEquals(new int[]{3, 0, 0, 0, 2}, clientPlayer.getResources().getAmounts(false));
+        assertNull("no road already at 0x92", board.roadOrShipAtEdge(0x92));
+
+        tcli1.buildRequest(ga, SOCPlayingPiece.ROAD);
+
+        try { Thread.sleep(60); }
+        catch(InterruptedException e) {}
+        assertEquals(SOCGame.PLACING_ROAD, ga.getGameState());
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+        assertArrayEquals(new int[]{2, 0, 0, 0, 1}, clientPlayer.getResources().getAmounts(false));
+
+        tcli1.putPiece(ga, new SOCRoad(clientPlayer, 0x92, board));
+
+        try { Thread.sleep(60); }
+        catch(InterruptedException e) {}
+        assertTrue("built road at 0x92", board.roadOrShipAtEdge(0x92) instanceof SOCRoad);
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+        assertEquals(11, clientPlayer.getNumPieces(SOCPlayingPiece.ROAD));
 
         // check results
 
@@ -5171,10 +5245,22 @@ public class TestActionsMessages
                 {"all:SOCPlayerElement:game=", "|playerNum=5|actionType=SET|elementType=16|amount=1"},  // ASK_SPECIAL_BUILD
                 {"all:SOCClearOffer:game=", "|playerNumber=-1"},
                 {"all:SOCTurn:game=", "|playerNumber=5|gameState=100"},
+                // build at 0x82:
                 {"all:SOCPlayerElements:game=", "|playerNum=5|actionType=LOSE|e1=1,e5=1"},
                 {"all:SOCGameServerText:game=", "|text="+ CLIENT1_NAME + " built a road."},
                 {"all:SOCPutPiece:game=", "|playerNumber=5|pieceType=0|coord=82"},
-                {"all:SOCGameState:game=", "|state=100"}
+                {"all:SOCGameState:game=", "|state=100"},
+                // buy but cancel build:
+                {"all:SOCPlayerElements:", "|playerNum=5|actionType=LOSE|e1=1,e5=1"},
+                {"all:SOCGameState:", "|state=30"},  // PLACING_ROAD
+                {"all:SOCPlayerElements:", "|playerNum=5|actionType=GAIN|e1=1,e5=1"},
+                {"all:SOCGameState:", "|state=100"},
+                // buy and build at 0x92:
+                {"all:SOCPlayerElements:", "|playerNum=5|actionType=LOSE|e1=1,e5=1"},
+                {"all:SOCGameState:", "|state=30"},
+                {"all:SOCGameServerText:", "|text="+ CLIENT1_NAME + " built a road."},
+                {"all:SOCPutPiece:", "|playerNumber=5|pieceType=0|coord=92"},
+                {"all:SOCGameState:", "|state=100"},
             }, false);
 
         /* leave game, check results */

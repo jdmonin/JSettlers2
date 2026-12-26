@@ -1180,7 +1180,7 @@ public class SOCGame implements Serializable, Cloneable
      *        {@link #advanceTurnStateAfterPutPiece()} will set the state to {@link #PLAY1}.
      *        So will {@link #cancelBuildRoad(int)}, {@link #cancelBuildSettlement(int)}, etc.
      *<LI> {@link #PLACING_INV_ITEM}:
-     *        {@code oldGameState} == {@link #PLAY1} or {@link #SPECIAL_BUILDING},
+     *        {@code oldGameState} == {@link #PLAY1} or {@link #SPECIAL_BUILDING} or {@link #PLACING_FREE_ROAD2},
      *        same advance/cancel logic as other {@code PLACING_} states mentioned above.
      *<LI> {@link #PLACING_ROBBER}, {@link #WAITING_FOR_ROBBER_OR_PIRATE}:
      *        <tt>oldGameState</tt> = {@link #PLAY1} or {@link #OVER}
@@ -1195,8 +1195,13 @@ public class SOCGame implements Serializable, Cloneable
      *        See {@link #pickGoldHexResources(int, SOCResourceSet)} and {@link #rollDice_update7gameState()}.
      *<LI> {@link #LOADING}, {@link #LOADING_RESUMING}:
      *        Holds the actual game state, to be resumed once optional constraints are met and all bots have joined.
+     *<LI> {@link #PLAY1}, {@link #SPECIAL_BUILDING}:
+     *        Never used. Is cleared to be {@link #gameState} after actions in these states, to clean up temporary info
+     *        so we can be sure other states seen in {@code oldGameState} are part of an action in progress:
+     *        {@link #clearOldGameState()}
      *</UL>
-     * Also used if the game board was reset: Holds the state before the reset.
+     * Also used if the game board was reset (while game temporarily has current state {@link #RESET_OLD}):
+     * Holds the state before the reset.
      */
     private int oldGameState;
 
@@ -2916,12 +2921,28 @@ public class SOCGame implements Serializable, Cloneable
     /**
      * Get the old game state, for saving the game while state is temporarily changed
      * or reference at old copy of game (having current state {@link #RESET_OLD}) after a game reset.
+     * Not set every time the game state changes.
+     * Used at server, sometimes updated at client.
+     *
      * @return the old {@link #getGameState()}
      * @since 2.3.00
      */
     public int getOldGameState()
     {
         return oldGameState;
+    }
+
+    /**
+     * Clear the old game state to instead be the current game state {@link #PLAY1} or {@link #SPECIAL_BUILDING}.
+     * Call this after completing an action in progress, to clean up temporary info so that
+     * SOCGame code can be sure other states seen in {@link #oldGameState} are part of an action in progress.
+     *<P>
+     * Unless the current game state is {@link #SPECIAL_BUILDING}, sets it to {@link #PLAY1}.
+     * @since 2.7.00
+     */
+    private void clearOldGameState()
+    {
+        oldGameState = (gameState == SPECIAL_BUILDING) ? SPECIAL_BUILDING : PLAY1;
     }
 
     /**

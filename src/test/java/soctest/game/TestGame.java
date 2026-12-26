@@ -20,6 +20,8 @@
 
 package soctest.game;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Set;
 
@@ -344,6 +346,114 @@ public class TestGame
         ga.setMemberChatAllowed("p2", false);
         assertFalse("isMemberChatAllowed false after removing player 2", ga.isMemberChatAllowed("p2"));
         assertTrue("isMemberChatAllowed still true for player 3 after removing p2", ga.isMemberChatAllowed("p3"));
+    }
+
+    /**
+     * Lightly test {@link SOCGame#getOldGameState()}, {@link SOCGame#setGameState(int)}, {@link SOCGame#getGameState()}.
+     * Tests private {@link SOCGame#clearOldGameState()} because it's called from many other methods and should be reliable.
+     * @since 2.7.00
+     */
+    @Test
+    public void testOldGameState()
+    {
+        SOCGame ga = new SOCGame("testOldGameState");
+
+        assertEquals(SOCGame.NEW, ga.getGameState());
+
+        ga.setGameState(SOCGame.PLAY1);
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.NEW, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE);
+        assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
+
+        // clearOldGameState:
+
+        Method clearOldGameState = null;
+        try
+        {
+            clearOldGameState = SOCGame.class.getDeclaredMethod("clearOldGameState");
+        } catch (NoSuchMethodException e) {
+            fail("NoSuchMethodException: ga.clearOldGameState: " + e);
+        }
+        assertNotNull(clearOldGameState);
+        clearOldGameState.setAccessible(true);
+
+        ga.setGameState(SOCGame.PLAY1);
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getOldGameState());
+
+        try
+        {
+            clearOldGameState.invoke(ga);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            fail("Can't call ga.clearOldGameState: " + e);
+        }
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals("clearOldGameState clears to PLAY1 from other states", SOCGame.PLAY1, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.PLAY1);
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
+
+        try
+        {
+            clearOldGameState.invoke(ga);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            fail("Can't call ga.clearOldGameState: " + e);
+        }
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals("clearOldGameState OK when already PLAY1", SOCGame.PLAY1, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.PLACING_FREE_ROAD1);
+        assertEquals(SOCGame.PLACING_FREE_ROAD1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.PLACING_FREE_ROAD2);
+        assertEquals(SOCGame.PLACING_FREE_ROAD2, ga.getGameState());
+        assertEquals(SOCGame.PLACING_FREE_ROAD1, ga.getOldGameState());
+        try
+        {
+            clearOldGameState.invoke(ga);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            fail("Can't call ga.clearOldGameState: " + e);
+        }
+        assertEquals(SOCGame.PLACING_FREE_ROAD2, ga.getGameState());
+        assertEquals("clearOldGameState clears to PLAY1 when gs != PLAY1 or SPECIAL_BUILDING", SOCGame.PLAY1, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.PLAY1);
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLACING_FREE_ROAD2, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.PLAY1);
+        assertEquals(SOCGame.PLAY1, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
+
+        ga.setGameState(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE);
+        assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getGameState());
+        assertEquals(SOCGame.PLAY1, ga.getOldGameState());
+        ga.setGameState(SOCGame.SPECIAL_BUILDING);
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getOldGameState());
+
+        try
+        {
+            clearOldGameState.invoke(ga);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            fail("Can't call ga.clearOldGameState: " + e);
+        }
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals("clearOldGameState clears to SPECIAL_BUILDING when in SPECIAL_BUILDING", SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
+
+        try
+        {
+            clearOldGameState.invoke(ga);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            fail("Can't call ga.clearOldGameState: " + e);
+        }
+        assertEquals(SOCGame.SPECIAL_BUILDING, ga.getGameState());
+        assertEquals("clearOldGameState OK when already SPECIAL_BUILDING", SOCGame.SPECIAL_BUILDING, ga.getOldGameState());
     }
 
 }
