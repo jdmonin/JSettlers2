@@ -3407,7 +3407,8 @@ public class TestActionsMessages
             cliPlAtObs = gaAtObs.getPlayer(CLIENT_PN), botPlAtObs = gaAtObs.getPlayer(BOT_PN);
 
         final HashMap<String, SOCGame> gameViews = new HashMap<>();
-        gameViews.put("gameAtSrv_" + nameSuffix, gaAtSrv);
+        final String gameAtSrvDesc = "gameAtSrv_" + nameSuffix;
+        gameViews.put(gameAtSrvDesc, gaAtSrv);
         gameViews.put("gameAtCli_" + nameSuffix, gaAtCli);
         gameViews.put("gameAtBot_" + nameSuffix, gaAtBot);
         gameViews.put("gameAtObs_" + nameSuffix, gaAtObs);
@@ -3460,6 +3461,7 @@ public class TestActionsMessages
             assertEquals(desc, SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
             assertTrue(desc, ga.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         tcli.choosePlayer(gaAtCli, SOCChoosePlayer.CHOICE_MOVE_ROBBER);
 
@@ -3472,6 +3474,7 @@ public class TestActionsMessages
             assertEquals(desc, SOCGame.PLACING_ROBBER, ga.getGameState());
             assertTrue(desc, ga.isPlacingRobberForKnightCard());  // currently placing it
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         // cancel; related stats should revert
         tcli.cancelBuildRequest(gaAtCli, SOCCancelBuildRequest.CARD);
@@ -3489,6 +3492,7 @@ public class TestActionsMessages
             assertNull(desc, ga.getPlayerWithLargestArmy());
             assertEquals(desc, SOCGame.PLAY1, ga.getGameState());
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         StringBuilder comparesBuy1 = TestRecorder.compareRecordsToExpected
             (records, new String[][]
@@ -3530,6 +3534,7 @@ public class TestActionsMessages
             assertEquals(desc, SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
             assertTrue(desc, ga.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         // cancel; related stats should revert
         tcli.cancelBuildRequest(gaAtCli, SOCCancelBuildRequest.CARD);
@@ -3547,6 +3552,7 @@ public class TestActionsMessages
             assertNull(desc, ga.getPlayerWithLargestArmy());
             assertEquals(desc, SOCGame.PLAY1, ga.getGameState());
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         StringBuilder comparesFirstLA = TestRecorder.compareRecordsToExpected
             (records, new String[][]
@@ -3597,6 +3603,7 @@ public class TestActionsMessages
             assertEquals(desc, SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
             assertTrue(desc, ga.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         // cancel; related stats should revert
         tcli.cancelBuildRequest(gaAtCli, SOCCancelBuildRequest.CARD);
@@ -3619,6 +3626,7 @@ public class TestActionsMessages
             assertEquals(desc, botPl, ga.getPlayerWithLargestArmy());
             assertEquals(desc, SOCGame.PLAY1, ga.getGameState());
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         StringBuilder comparesTieLA = TestRecorder.compareRecordsToExpected
             (records, new String[][]
@@ -3666,6 +3674,7 @@ public class TestActionsMessages
             assertEquals(desc, SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
             assertTrue(desc, ga.isPlacingRobberForKnightCard());  // waiting for choice because of knight card
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         // cancel; related stats should revert
         tcli.cancelBuildRequest(gaAtCli, SOCCancelBuildRequest.CARD);
@@ -3688,6 +3697,7 @@ public class TestActionsMessages
             assertEquals(desc, botPl, ga.getPlayerWithLargestArmy());
             assertEquals(desc, SOCGame.PLAY1, ga.getGameState());
         }
+        assertEquals(gameAtSrvDesc, SOCGame.PLAY1, gaAtSrv.getOldGameState());
 
         StringBuilder comparesTakeTiedLA = TestRecorder.compareRecordsToExpected
             (records, new String[][]
@@ -3902,6 +3912,9 @@ public class TestActionsMessages
         // set gameState, give player an old knight card they can play to convert
         for (SOCGame ga : gameViews.values())
             ga.setGameState(duringGameState);
+        gaAtSrv.setGameState(duringGameState);  // second call to also set oldGameState=duringGameState
+        assertEquals(duringGameState, gaAtSrv.getGameState());
+        assertEquals(duringGameState, gaAtSrv.getOldGameState());
         for (Map.Entry<String, SOCPlayer> ePlayer : cliPlViews.entrySet())
         {
             final String desc = testDesc + ": " + ePlayer.getKey();
@@ -3946,6 +3959,8 @@ public class TestActionsMessages
                     assertNull(descUnused, act.effects);
                 }
             }
+            assertEquals(duringGameState, gaAtSrv.getGameState());
+            assertEquals(duringGameState, gaAtSrv.getOldGameState());
 
             // between subtest 0 and 1: undo the way client would: cancel play knight card
             if (subtestNum == 0)
@@ -3965,6 +3980,8 @@ public class TestActionsMessages
                     assertEquals(desc, nCards, cliPl.getInventory().getTotal());
                     assertTrue(desc, ga.canPlayKnight(cliPN));
                 }
+                assertEquals(duringGameState, gaAtSrv.getGameState());
+                assertEquals(duringGameState, gaAtSrv.getOldGameState());
             }
         }
 
@@ -3978,6 +3995,8 @@ public class TestActionsMessages
             SOCGame ga = cliPl.getGame();
             assertFalse(desc + descShipEdge, ga.isShipWarship((SOCShip) cliPl.getRoadOrShip(buildShipEdge)));
         }
+        assertEquals(duringGameState, gaAtSrv.getGameState());
+        assertEquals(duringGameState, gaAtSrv.getOldGameState());
 
         final String cliName = cliPlAtSrv.getName();
         StringBuilder compare = TestRecorder.compareRecordsToExpected
