@@ -1170,38 +1170,7 @@ public class SOCGame implements Serializable, Cloneable
      * The saved game state; used in only a few places, where a state can happen from different start states.
      * Not set every time the game state changes.
      *<P>
-     * oldGameState is read in these states:
-     *<UL>
-     *<LI> {@link #STARTS_WAITING_FOR_PICK_GOLD_RESOURCE}:
-     *        After the resource is picked, oldGameState will be the starting state for
-     *        {@link #advanceTurnStateAfterPutPiece()}.
-     *<LI> {@link #PLACING_ROAD}, {@link #PLACING_SETTLEMENT}, {@link #PLACING_CITY}, {@link #PLACING_SHIP}:
-     *        Unless <tt>oldGameState</tt> is {@link #SPECIAL_BUILDING},
-     *        {@link #advanceTurnStateAfterPutPiece()} will set the state to {@link #PLAY1}.
-     *        So will {@link #cancelBuildRoad(int)}, {@link #cancelBuildSettlement(int)}, etc.
-     *<LI> {@link #PLACING_INV_ITEM}:
-     *        {@code oldGameState} == {@link #PLAY1} or {@link #SPECIAL_BUILDING} or {@link #PLACING_FREE_ROAD2},
-     *        same advance/cancel logic as other {@code PLACING_} states mentioned above.
-     *<LI> {@link #PLACING_ROBBER}, {@link #WAITING_FOR_ROBBER_OR_PIRATE}:
-     *        <tt>oldGameState</tt> = {@link #PLAY1} or {@link #OVER}
-     *<LI> {@link #WAITING_FOR_ROB_CHOOSE_PLAYER}, {@link #PLACING_PIRATE}, {@link #WAITING_FOR_ROB_CLOTH_OR_RESOURCE}
-     *<LI> {@link #WAITING_FOR_DISCOVERY} in {@link #playDiscovery()}, {@link #doDiscoveryAction(SOCResourceSet)}
-     *<LI> {@link #WAITING_FOR_MONOPOLY} in {@link #playMonopoly()}, {@link #doMonopolyAction(int)}
-     *<LI> {@link #WAITING_FOR_PICK_GOLD_RESOURCE}:
-     *        oldGameState holds the <B>next</B> state to go to when all players are done picking resources.
-     *        After picking gold from a dice roll, this will usually be {@link #PLAY1}.
-     *        Sometimes will be {@link #PLACING_FREE_ROAD2} or {@link #SPECIAL_BUILDING}.
-     *        Can be {@link #ROLL_OR_CARD} in scenario {@link SOCGameOptionSet#K_SC_PIRI SC_PIRI}:
-     *        See {@link #pickGoldHexResources(int, SOCResourceSet)} and {@link #rollDice_update7gameState()}.
-     *<LI> {@link #LOADING}, {@link #LOADING_RESUMING}:
-     *        Holds the actual game state, to be resumed once optional constraints are met and all bots have joined.
-     *<LI> {@link #PLAY1}, {@link #SPECIAL_BUILDING}:
-     *        Never used. Is cleared to be {@link #gameState} after actions in these states, to clean up temporary info
-     *        so we can be sure other states seen in {@code oldGameState} are part of an action in progress:
-     *        {@link #clearOldGameState()}
-     *</UL>
-     * Also used if the game board was reset (while game temporarily has current state {@link #RESET_OLD}):
-     * Holds the state before the reset.
+     * See {@link #getOldGameState()} for which states read and use {@code oldGameState}.
      */
     private int oldGameState;
 
@@ -2919,10 +2888,38 @@ public class SOCGame implements Serializable, Cloneable
     }
 
     /**
-     * Get the old game state, for saving the game while state is temporarily changed
-     * or reference at old copy of game (having current state {@link #RESET_OLD}) after a game reset.
+     * Get the old game state, for holding overall game flow when the state is temporarily changed
+     * to one which can happen from multiple states.
      * Not set every time the game state changes.
-     * Used at server, sometimes updated at client.
+     * Used at server, sometimes set at client.
+     *<P>
+     * {@code oldGameState} is read and used in these states:
+     *<UL>
+     *<LI> {@link #STARTS_WAITING_FOR_PICK_GOLD_RESOURCE}:
+     *        After the resource is picked, {@code oldGameState} will be the starting state for
+     *        {@link #advanceTurnStateAfterPutPiece()}.
+     *<LI> {@link #PLACING_ROAD}, {@link #PLACING_SETTLEMENT}, {@link #PLACING_CITY}, {@link #PLACING_SHIP}:
+     *        Unless <tt>oldGameState</tt> is {@link #SPECIAL_BUILDING},
+     *        {@link #advanceTurnStateAfterPutPiece()} will set the state to {@link #PLAY1}.
+     *        So will {@link #cancelBuildRoad(int)}, {@link #cancelBuildSettlement(int)}, etc.
+     *<LI> {@link #PLACING_INV_ITEM}:
+     *        {@code oldGameState} == {@link #PLAY1} or {@link #SPECIAL_BUILDING} or {@link #PLACING_FREE_ROAD2},
+     *        same advance/cancel logic as other {@code PLACING_} states mentioned above.
+     *<LI> {@link #PLACING_ROBBER}, {@link #WAITING_FOR_ROBBER_OR_PIRATE}:
+     *        <tt>oldGameState</tt> = {@link #PLAY1} or {@link #OVER}
+     *<LI> {@link #WAITING_FOR_ROB_CHOOSE_PLAYER}, {@link #PLACING_PIRATE}, {@link #WAITING_FOR_ROB_CLOTH_OR_RESOURCE}
+     *<LI> {@link #WAITING_FOR_DISCOVERY} in {@link #playDiscovery()}, {@link #doDiscoveryAction(SOCResourceSet)}
+     *<LI> {@link #WAITING_FOR_MONOPOLY} in {@link #playMonopoly()}, {@link #doMonopolyAction(int)}
+     *<LI> {@link #WAITING_FOR_PICK_GOLD_RESOURCE}:
+     *        {@code oldGameState} holds the <B>next</B> state to go to when all players are done picking resources.
+     *        After picking gold from a dice roll, this will usually be {@link #PLAY1}.
+     *        Sometimes will be {@link #PLACING_FREE_ROAD2} or {@link #SPECIAL_BUILDING}.
+     *        Can be {@link #ROLL_OR_CARD} in scenario {@link SOCGameOptionSet#K_SC_PIRI SC_PIRI}:
+     *        See {@link #pickGoldHexResources(int, SOCResourceSet)} and {@link #rollDice_update7gameState()}.
+     *<LI> {@link #RESET_OLD}: For reference, holds the state before the reset.
+     *<LI> {@link #LOADING}, {@link #LOADING_RESUMING}:
+     *        Holds the actual game state, to be resumed once optional constraints are met and all bots have joined.
+     *</UL>
      *
      * @return the old {@link #getGameState()}
      * @since 2.3.00
