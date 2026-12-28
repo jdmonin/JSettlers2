@@ -2916,6 +2916,10 @@ public class SOCGame implements Serializable, Cloneable
      *        Sometimes will be {@link #PLACING_FREE_ROAD2} or {@link #SPECIAL_BUILDING}.
      *        Can be {@link #ROLL_OR_CARD} in scenario {@link SOCGameOptionSet#K_SC_PIRI SC_PIRI}:
      *        See {@link #pickGoldHexResources(int, SOCResourceSet)} and {@link #rollDice_update7gameState()}.
+     *<LI> {@link #WAITING_FOR_DISCARDS}:
+     *        Not used.
+     *<LI> {@link #ROLL_OR_CARD}, {@link #PLAY1}, {@link #SPECIAL_BUILDING}:
+     *        Not used.
      *<LI> {@link #RESET_OLD}: For reference, holds the state before the reset.
      *<LI> {@link #LOADING}, {@link #LOADING_RESUMING}:
      *        Holds the actual game state, to be resumed once optional constraints are met and all bots have joined.
@@ -2935,6 +2939,9 @@ public class SOCGame implements Serializable, Cloneable
      * SOCGame code can be sure other states seen in {@link #oldGameState} are part of an action in progress.
      *<P>
      * Unless the current game state is {@link #SPECIAL_BUILDING}, sets it to {@link #PLAY1}.
+     *<P>
+     * Is also cleared by {@link #rollDice()}.
+     *
      * @since 2.7.00
      */
     private void clearOldGameState()
@@ -6645,6 +6652,8 @@ public class SOCGame implements Serializable, Cloneable
      * If the board contains gold hexes, it may become {@link #WAITING_FOR_PICK_GOLD_RESOURCE}.
      * For 7, gameState becomes either {@link #WAITING_FOR_DISCARDS},
      * {@link #WAITING_FOR_ROBBER_OR_PIRATE}, or {@link #PLACING_ROBBER}.
+     * Clears {@link #getOldGameState()} to {@link #ROLL_OR_CARD}, unless 7 is rolled and a WAITING or PLACING state
+     * requires something else in that field.
      *<P>
      * For dice roll total, see returned {@link RollResult} or call {@link #getCurrentDice()} afterwards.
      * You can call each player's {@link SOCPlayer#getRolledResources()} for their resources gained, if any,
@@ -6697,6 +6706,7 @@ public class SOCGame implements Serializable, Cloneable
         } while ((currentDice == 7) && ! okToRoll7);
 
         currentRoll.update(die1, die2);  // also clears currentRoll.cloth (SC_CLVI)
+        oldGameState = ROLL_OR_CARD;
 
         boolean sc_piri_plGainsGold = false;  // Has a player won against pirate fleet attack? (SC_PIRI)
         if (isGameOptionSet(SOCGameOptionSet.K_SC_PIRI))

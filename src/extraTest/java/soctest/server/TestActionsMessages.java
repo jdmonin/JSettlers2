@@ -3912,7 +3912,7 @@ public class TestActionsMessages
         // set gameState, give player an old knight card they can play to convert
         for (SOCGame ga : gameViews.values())
             ga.setGameState(duringGameState);
-        gaAtSrv.setGameState(duringGameState);  // second call to also set oldGameState=duringGameState
+        gaAtSrv.setGameState(duringGameState);  // to also set oldGameState=duringGameState
         assertEquals(duringGameState, gaAtSrv.getGameState());
         assertEquals(duringGameState, gaAtSrv.getOldGameState());
         for (Map.Entry<String, SOCPlayer> ePlayer : cliPlViews.entrySet())
@@ -4135,6 +4135,7 @@ public class TestActionsMessages
         while (! (testedRsrcs && testedNoRsrcs && tested7 && tested7Discard))
         {
             ga.setGameState(SOCGame.ROLL_OR_CARD);
+            ga.setGameState(SOCGame.ROLL_OR_CARD);  // to also set oldGameState
             for (int pn = 0; pn < ga.maxPlayers; ++pn)
                 ga.getPlayer(pn).getResources().setAmounts(savedRsrcs[pn]);
 
@@ -4148,6 +4149,7 @@ public class TestActionsMessages
             if (diceNumber != 7)
             {
                 assertEquals(SOCGame.PLAY1, ga.getGameState());
+                assertEquals(SOCGame.ROLL_OR_CARD, ga.getOldGameState());
 
                 int nGainingPlayers = 0;
                 final int[] counts = RSRC_GAINED_COUNTS[diceNumber];
@@ -4271,6 +4273,7 @@ public class TestActionsMessages
                 if (! tested7)
                 {
                     assertEquals(SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
+                    assertEquals("setup for state PLAY1 after player makes this choice", SOCGame.PLAY1, ga.getOldGameState());
 
                     try { Thread.sleep(60); }
                     catch(InterruptedException e) {}
@@ -4280,6 +4283,8 @@ public class TestActionsMessages
                             {
                                 {"all:SOCDiceResult:", "|param=7"},
                             });
+                    assertEquals(SOCGame.PLAY1, ga.getGameState());
+                    assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
                     tested7 = true;
 
@@ -4290,6 +4295,7 @@ public class TestActionsMessages
                 else if (! tested7Discard)
                 {
                     assertEquals(SOCGame.WAITING_FOR_DISCARDS, ga.getGameState());
+                    assertEquals(SOCGame.ROLL_OR_CARD, ga.getOldGameState());
                     assertArrayEquals(new int[]{3, 3, 3, 4, 4}, cliPl.getResources().getAmounts(false));
 
                     // send a discard message from CLIENT2 first
@@ -4302,6 +4308,7 @@ public class TestActionsMessages
                     try { Thread.sleep(60); }
                     catch(InterruptedException e) {}
                     assertEquals(SOCGame.WAITING_FOR_ROBBER_OR_PIRATE, ga.getGameState());
+                    assertEquals("setup for state PLAY1 after player makes this choice", SOCGame.PLAY1, ga.getOldGameState());
                     compares7DiscardMove = TestRecorder.moveRobberStealSequence
                         (tcli, ga, cliPl, false, observabilityMode, records,
                          new String[][]
@@ -4328,6 +4335,8 @@ public class TestActionsMessages
                                     ? new String[]{"!p3:SOCDiscard:", "|playerNum=3|resources=clay=0|ore=0|sheep=0|wheat=0|wood=0|unknown=8"}
                                     : null)
                             });
+                    assertEquals(SOCGame.PLAY1, ga.getGameState());
+                    assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
                     tested7Discard = true;
                 }
@@ -4500,6 +4509,7 @@ public class TestActionsMessages
             assertArrayEquals(RS_KNOWN_AMOUNTS_ARR, cliPl.getResources().getAmounts(false));
             assertArrayEquals(CLI2_RS_KNOWN_AMOUNTS_ARR, cli2Pl.getResources().getAmounts(false));
             assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
             tcli.pickResources(ga, new SOCResourceSet(2, 0, 0, 0, 0, 0));  // 2 of same type
 
@@ -4514,6 +4524,7 @@ public class TestActionsMessages
             assertArrayEquals(RS_KNOWN_PLUS_2_CLAY, cliPl.getResources().getAmounts(false));
             assertArrayEquals(CLI2_RS_KNOWN_AMOUNTS_ARR, cli2Pl.getResources().getAmounts(false));
             assertEquals(SOCGame.WAITING_FOR_PICK_GOLD_RESOURCE, ga.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
             tcli2.pickResources(ga, new SOCResourceSet(0, 0, 1, 1, 0, 0));  // 1 each of 2 different types
 
@@ -4526,6 +4537,7 @@ public class TestActionsMessages
             }
             assertArrayEquals(CLI2_RS_KNOWN_PLUS_SHEEP_WHEAT, cli2Pl.getResources().getAmounts(false));
             assertEquals(SOCGame.PLAY1, ga.getGameState());
+            assertEquals(SOCGame.PLAY1, ga.getOldGameState());
 
             compares = TestRecorder.compareRecordsToExpected
                 (records, new String[][]
