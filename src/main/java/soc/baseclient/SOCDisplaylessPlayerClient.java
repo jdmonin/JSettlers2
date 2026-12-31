@@ -3233,14 +3233,17 @@ public class SOCDisplaylessPlayerClient implements Runnable
      * @param mes  the message
      * @param ga  Game the client is playing, from {@link SOCMessageForGame#getGame() mes.getGame()},
      *     for method reuse by SOCPlayerClient; does nothing if {@code null}
+     * @return The unplaced or unmoved piece from this game's {@link SOCBoard}, or {@code null} if no piece found.
+     *     If undoing a ship move, the returned ship's location is already updated
+     *     by {@link SOCGame#undoMoveShip(SOCShip)} called here.
      * @since 2.7.00
      */
-    public static void handleUNDOPUTPIECE(final SOCUndoPutPiece mes, SOCGame ga)
+    public static SOCPlayingPiece handleUNDOPUTPIECE(final SOCUndoPutPiece mes, SOCGame ga)
     {
         if (ga == null)
-            return;  // Not one of our games
+            return null;  // Not one of our games
         if (mes.getPlayerNumber() < 0)
-            return;
+            return null;
 
         final SOCBoard board = ga.getBoard();
         int pieceCurrCoord = mes.getCoordinates(), movedFromCoord = mes.getMovedFromCoordinates(),
@@ -3251,7 +3254,10 @@ public class SOCDisplaylessPlayerClient implements Runnable
             {
                 final SOCRoutePiece ship = board.roadOrShipAtEdge(pieceCurrCoord);
                 if (ship instanceof SOCShip)  // also checks non-null
+                {
                     ga.undoMoveShip((SOCShip) ship);
+                    return ship;
+                }
             } else {
                 System.err.println("Displayless.handleUNDOPUTPIECE: Un-handled move pieceType " + pieceType);
             }
@@ -3265,8 +3271,13 @@ public class SOCDisplaylessPlayerClient implements Runnable
                 System.err.println("Displayless.handleUNDOPUTPIECE: Un-handled move pieceType " + pieceType);
 
             if (pp != null)
+            {
                 ga.undoPutPiece(pp);
+                return pp;
+            }
         }
+
+        return null;
     }
 
     /**

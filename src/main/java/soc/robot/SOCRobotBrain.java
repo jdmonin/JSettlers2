@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2007-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2007-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2012 Paul Bilnoski <paul@bilnoski.net>
  * Portions of this file Copyright (C) 2017 Ruud Poutsma <rtimon@gmail.com>
  * Portions of this file Copyright (C) 2017-2018 Strategic Conversation (STAC Project) https://www.irit.fr/STAC/
@@ -3528,14 +3528,19 @@ public class SOCRobotBrain extends Thread
 
     /**
      * Handle an UNDOPUTPIECE for this game.
-     * Updates game data, calls {@link #resetBuildingPlan()}; bot must re-plan after calling this method.
+     * Updates game data, calls {@link #trackUndoBuild(SOCPlayingPiece)} or {@link #trackUndoMove(SOCPlayingPiece, int)},
+     * then {@link #resetBuildingPlan()}; bot must re-plan after calling this method.
      * @param mes  the message
      * @see #handlePUTPIECE_updateTrackers(int, int, int)
      * @since 2.7.00
      */
     private void handleUNDOPUTPIECE(final SOCUndoPutPiece mes)
     {
-        SOCDisplaylessPlayerClient.handleUNDOPUTPIECE(mes, game);
+        SOCPlayingPiece pp = SOCDisplaylessPlayerClient.handleUNDOPUTPIECE(mes, game);
+        if (mes.getMovedFromCoordinates() != 0)
+            trackUndoMove(pp, mes.getCoordinates());
+        else
+            trackUndoBuild(pp);
         resetBuildingPlan();
     }
 
@@ -4956,6 +4961,38 @@ public class SOCRobotBrain extends Thread
 
         whatWeWantToBuild = null;
         resetBuildingPlan();
+    }
+
+    /**
+     * Run undoing a piece build through the playerTrackers.
+     * Call after updating game data.
+     *
+     * @param pp  Piece whose placement has been undone. Does nothing if {@code null}.
+     * @since 2.7.00
+     */
+    protected void trackUndoBuild(final SOCPlayingPiece pp)
+    {
+        if (pp == null)
+            return;
+
+        // TODO implement
+    }
+
+    /**
+     * Run undoing a ship move through the playerTrackers.
+     * Call after updating game data.
+     *
+     * @param pp  Ship whose move has been undone. Does nothing if {@code null} or not a {@link SOCShip}.
+     * @param locBeforeUndo  Ship's location after the move, before undoing the move. Needed since game data is already updated
+     * @since 2.7.00
+     */
+    protected void trackUndoMove(final SOCPlayingPiece pp, final int locBeforeUndo)
+    {
+        if (! (pp instanceof SOCShip))
+            return;
+
+        // TODO just like with SOCMovePiece: Should mark locBeforeUndo as unoccupied in trackers
+        handlePUTPIECE_updateTrackers(pp.getPlayerNumber(), pp.getCoordinates(), pp.getType());
     }
 
     /**
