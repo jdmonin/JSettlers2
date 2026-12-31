@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2007-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2007-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2012-2013 Paul Bilnoski <paul@bilnoski.net>
  *
  * This program is free software; you can redistribute it and/or
@@ -4057,7 +4057,7 @@ import javax.swing.UIManager;
         case Warship:
         case Unknown:
             // do nothing (avoid compiler enum warning).
-            //    We don't use a default case, so that future enum values will be considered when the warning appears.
+            //    We don't use a default case, to make sure future enum values will be considered when the warning appears.
         }
 
         if (updateTotalResCount)

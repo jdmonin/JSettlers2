@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2007-2009,2014,2020-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2007-2009,2014,2020-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2017-2018 Strategic Conversation (STAC Project) https://www.irit.fr/STAC/
  *
  * This program is free software; you can redistribute it and/or
@@ -177,9 +177,11 @@ public class D
     public static final void ebugPrint(String text) {}
 
     /**
-     * DOCUMENT ME!
+     * If enabled, debug-print this info text, if {@link #ebugIsEnabled()} and {@link #ebug_level()} is {@link #INFO}
+     * or higher, not followed by a newline.For the newline, follow with {@link #ebugPrintlnINFO(String)}
+     * or {@link #ebugPrintlnINFO()}.
      *
-     * @param text DOCUMENT ME!
+     * @param text Text to print
      * @since 2.5.00
      */
     public static final void ebugPrintINFO(String text) {}

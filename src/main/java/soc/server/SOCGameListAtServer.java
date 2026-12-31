@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2009-2014,2016-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2009-2014,2016-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2003 Robert S. Thomas <thomas@infolab.northwestern.edu>
  * Portions of this file Copyright (C) 2012 Paul Bilnoski <paul@bilnoski.net>
  *
@@ -500,6 +500,9 @@ public class SOCGameListAtServer extends SOCGameList
      * Add a game to the list; game will expire in {@link #GAME_TIME_EXPIRE_MINUTES} minutes.
      * If a game already exists (per {@link #isGame(String)}), tries to rename or add suffix to get an unused name.
      * Uses {@code handler} to call {@link SOCGame#setClientFeaturesRequired(SOCFeatureSet)}.
+     *<P>
+     * Does not automatically add {@code gaOwner} to members list;
+     * you may call {@link #addMember(Connection, String)} afterwards to do so.
      *
      * @param game  the game to be added
      * @param handler  game type handler for this game; not null

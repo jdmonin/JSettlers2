@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2015,2018-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2015,2018-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2012-2013 Paul Bilnoski <paul@bilnoski.net>:
  *     - parameterize types
  * This file's contents were formerly part of SOCPlayerClient.java:
@@ -327,7 +327,8 @@ public class ServerGametypeInfo
      * to remember game option values selected by user for the next new game.
      * Null if {@link #knownOpts} is null.
      *<P>
-     * {@code NewGameOptionsFrame} may remove any {@link SOCGameOption#OTYPE_UNKNOWN} options
+     * {@code NewGameOptionsFrame} may remove any {@link SOCGameOption#OTYPE_UNKNOWN}
+     * or {@link SOCGameOption#FLAG_OPPORTUNISTIC_CLIENT_JOIN_ONLY} options
      * from this set, but they will remain in {@code knownOpts}.
      *<P>
      * Assumes {@link #receiveDefaults(Map, int)} has been called already.

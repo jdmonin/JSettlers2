@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2007,2009,2012-2014,2018-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2007,2009,2012-2014,2018-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2012 Skylar Bolton <iiagrer@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
@@ -426,8 +426,9 @@ public class SOCInventory implements Cloneable, Serializable
     }
 
     /**
-     * Remove a special item or card with a certain state from this set.  If its type isn't found,
-     * try to remove from {@link SOCDevCardConstants#UNKNOWN} instead.
+     * Remove a special item or card with a certain state from this set.
+     * If inventory has multiple playable items of this {@code itype}, the first one in the list is removed.
+     * If its type isn't found, try to remove from {@link SOCDevCardConstants#UNKNOWN} instead.
      *
      * @param state  Item state: {@link #NEW}, {@link #PLAYABLE} or {@link #KEPT}
      * @param itype  Item type code from {@link SOCInventoryItem#itype},

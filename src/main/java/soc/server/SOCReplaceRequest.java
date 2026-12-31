@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2017,2020-2025 Jeremy D Monin <jeremy@nand.net>.
+ * Portions of this file Copyright (C) 2017,2020-2026 Jeremy D Monin <jeremy@nand.net>.
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -40,6 +40,12 @@ import soc.server.genericServer.Connection;
      * @since 2.7.00
      */
     private final int playerNumber;
+
+    /**
+     * Is the arriving connection from a robot? Set from its
+     * {@link Connection#getAppData()}{@link SOCClientData#isRobot .isRobot},
+     * or false if its appData is null.
+     */
     private final boolean isArrivingRobot;
 
     /**

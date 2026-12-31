@@ -2,7 +2,7 @@
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  *
  * This file Copyright (C) 2012 Paul Bilnoski <paul@bilnoski.net>
- * Portions of this file Copyright (C) 2012-2014,2017,2020,2022-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2012-2014,2017,2020,2022-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -250,6 +250,8 @@ public class GameStatisticsFrame extends JFrame implements SOCGameStatistics.Lis
         private final JLabel resRollsGoldLab;
         /** All trade resource statistics, or {@code null} if server is too old to send them */
         private final JLabel resTrades;
+
+        // TODO maybe add number of dev cards bought
 
         /**
          * Create the stats panel. Server must be new enough for client to support accurately updating stats.

@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2024-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2024-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -31,6 +31,10 @@ import soc.game.SOCScenario;
  * build or move ships to certain locations to receive dev cards or a "gift port" for trading, but
  * we currently disallow undoing the action if it gave a "gift port" because that's difficult to undo
  * and there was a confirmation dialog before the action.
+ *<P>
+ * When a client joins a game, is sent if there's currently such a reason
+ * and the client is {@link SOCSetLastAction#VERSION_FOR_SETLASTACTION} or newer.
+ * Sent during game play to all game members, but older client versions will ignore the unknown message type.
  *
  *<H4>I18N:</H4>
  * Like any {@link SOCKeyedMessage} type, server code uses a string key when

@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2012-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2012-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -433,7 +433,9 @@ public class SOCScenario
     /**
      * Scenario's {@link SOCGameOption}s, as a formatted string
      * from {@link SOCGameOption#packOptionsToString(Map, boolean, boolean)}.
-     * Never {@code null} or empty; {@code "-"} if scenario has no game options.
+     * Never {@code null}. {@code "-"} if scenario has no game options.
+     * Never empty, except as a special marker for unknown scenario
+     * ({@link SOCVersionedItem#isKnown} false; {@link #SOCScenario(String)} constructor).
      * Typical scenarios are expected to have options because game code should check the
      * game's option values, not its scenario.
      */

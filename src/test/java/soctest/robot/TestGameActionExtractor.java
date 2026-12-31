@@ -1,6 +1,6 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
- * This file Copyright (C) 2021-2025 Jeremy D Monin <jeremy@nand.net>
+ * This file Copyright (C) 2021-2026 Jeremy D Monin <jeremy@nand.net>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -1219,6 +1219,7 @@ public class TestGameActionExtractor
      * Test extraction of building pieces and undoing that:
      * {@link ActionType#UNDO_BUILD_PIECE}.
      * @see #testMoveShipUndo()
+     * @see #testTurnWithBuilding()
      * @since 2.7.00
      */
     @Test
@@ -1534,6 +1535,7 @@ public class TestGameActionExtractor
      * Test extraction of moving ships and undoing that:
      * {@link ActionType#UNDO_MOVE_PIECE}.
      * @see #testBuildUndo()
+     * @see #testTurnWithBuilding()
      * @since 2.7.00
      */
     @Test
