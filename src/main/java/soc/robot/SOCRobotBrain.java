@@ -3915,7 +3915,7 @@ public class SOCRobotBrain extends Thread
         case SOCPlayingPiece.CITY:
 
             SOCCity newCity = new SOCCity(game.getPlayer(pn), coord, null);
-            trackNewCity(newCity, false);
+            trackNewCity(newCity, false, false);
             break;
 
         case SOCPlayingPiece.SHIP:
@@ -4532,12 +4532,14 @@ public class SOCRobotBrain extends Thread
 
     /**
      * Run a newly placed city through the PlayerTrackers.
+     * Also used for tracking undo of a city upgrade.
      * @param newCity  The newly placed city
      * @param isCancel Is this our own robot's city placement, rejected by the server?
      *     If so, this method call will cancel its placement within the game data / robot data.
+     * @param isUndo  Is this undoing upgrade of a city (going back to a settlement)?
      * @since 1.1.00
      */
-    protected void trackNewCity(final SOCCity newCity, final boolean isCancel)
+    protected void trackNewCity(final SOCCity newCity, final boolean isCancel, final boolean isUndo)
     {
         final int newCityPN = newCity.getPlayerNumber();
 
@@ -4548,7 +4550,9 @@ public class SOCRobotBrain extends Thread
 
             if (tracker.getPlayer().getPlayerNumber() == newCityPN)
             {
-                if (! isCancel)
+                if (isUndo)
+                    tracker.undoAddOurNewCity(newCity);
+                else if (! isCancel)
                     tracker.addOurNewCity(newCity);
                 else
                     tracker.cancelWrongCity(newCity);
@@ -4950,7 +4954,7 @@ public class SOCRobotBrain extends Thread
                 break;
 
             case SOCPlayingPiece.CITY:
-                trackNewCity((SOCCity) cancelPiece, true);
+                trackNewCity((SOCCity) cancelPiece, true, false);
                 ourPlayerData.clearPotentialCity(coord);
                 break;
             }
@@ -4975,7 +4979,14 @@ public class SOCRobotBrain extends Thread
         if (pp == null)
             return;
 
-        // TODO implement
+        switch (pp.getType())
+        {
+        case SOCPlayingPiece.CITY:
+            trackNewCity((SOCCity) pp, false, true);
+            break;
+
+        // TODO implement other types
+        }
     }
 
     /**

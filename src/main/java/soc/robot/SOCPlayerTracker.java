@@ -1,7 +1,7 @@
 /**
  * Java Settlers - An online multiplayer version of the game Settlers of Catan
  * Copyright (C) 2003  Robert S. Thomas <thomas@infolab.northwestern.edu>
- * Portions of this file Copyright (C) 2007-2025 Jeremy D Monin <jeremy@nand.net>
+ * Portions of this file Copyright (C) 2007-2026 Jeremy D Monin <jeremy@nand.net>
  * Portions of this file Copyright (C) 2012 Paul Bilnoski <paul@bilnoski.net>
  * Portions of this file Copyright (C) 2017 Ruud Poutsma <rtimon@gmail.com>
  * Portions of this file Copyright (C) 2017-2018 Strategic Conversation (STAC Project) https://www.irit.fr/STAC/
@@ -2064,6 +2064,7 @@ public class SOCPlayerTracker
      * undo adding one of our cities
      *
      * @param city  the now possible city
+     * @see #undoAddOurNewCity(SOCCity)
      */
     public void undoAddOurNewCity(SOCPossibleCity city)
     {
@@ -2071,6 +2072,22 @@ public class SOCPlayerTracker
          * add the possible city to the list
          */
         possibleCities.put(Integer.valueOf(city.getCoordinates()), city);
+    }
+
+    /**
+     * undo recent upgrade of one of our cities
+     *
+     * @param city  the upgraded city
+     * @see #undoAddOurNewCity(SOCPossibleCity)
+     * @since 2.7.00
+     */
+    public void undoAddOurNewCity(SOCCity city)
+    {
+        /**
+         * add the possible city back to the list
+         */
+        final int node = city.getCoordinates();
+        possibleCities.put(Integer.valueOf(node), new SOCPossibleCity(player, node, brain.getEstimatorFactory()));
     }
 
     /**
